@@ -5,6 +5,8 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.graphics.SweepGradient
 import helium314.keyboard.design.Tokens
 import kotlin.math.PI
@@ -17,15 +19,23 @@ import kotlin.math.sin
  * Soft light caught by the edge of a piece of glass, fading towards the inside over [width].
  * How bright it is depends on where the edge is facing: [alphas] are evenly spaced directions, clockwise from the top.
  * Their number must be a multiple of 4.
+ * [clear] takes away what is below instead of adding light, so the edge shows more of the blurred app and lights up in its colors.
  */
-class GlassRim(val radius: Float, private val width: Float, private val alphas: FloatArray) {
+class GlassRim(
+    val radius: Float, private val width: Float, private val alphas: FloatArray, private val clear: GlassRim? = null
+) {
     private val paint = Paint().apply { color = Color.WHITE }
+    private val clearPaint = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_OUT) }
     private val bitmaps = HashMap<Pair<Int, Int>, Bitmap>() // a keyboard has only a few key sizes
 
     fun draw(canvas: Canvas, width: Int, height: Int) {
         if (width <= 0 || height <= 0) return
-        canvas.drawBitmap(bitmaps.getOrPut(width to height) { createBitmap(width, height) }, 0f, 0f, paint)
+        clear?.draw(canvas, width, height, clearPaint)
+        draw(canvas, width, height, paint)
     }
+
+    private fun draw(canvas: Canvas, width: Int, height: Int, paint: Paint) =
+        canvas.drawBitmap(bitmaps.getOrPut(width to height) { createBitmap(width, height) }, 0f, 0f, paint)
 
     fun radiusFor(width: Int, height: Int) = min(radius, min(width, height) / 2f)
 
@@ -40,7 +50,7 @@ class GlassRim(val radius: Float, private val width: Float, private val alphas: 
         }
         var inset = 0.5f
         while (inset < width) {
-            ring.alpha = (brightness(inset / width) * 255).toInt()
+            ring.alpha = (brightness((inset - 0.5f) / width) * 255).toInt()
             val r = (radiusFor(w, h) - inset).coerceAtLeast(0f)
             canvas.drawRoundRect(inset, inset, w - inset, h - inset, r, r, ring)
             inset++
@@ -48,8 +58,8 @@ class GlassRim(val radius: Float, private val width: Float, private val alphas: 
         return bitmap
     }
 
-    /** brightest close to the edge, then fading */
-    private fun brightness(position: Float) = if (position < PEAK) (1 + position / PEAK) / 2 else (1 - position) / (1 - PEAK)
+    /** a thin bright line at the edge, then fading fast */
+    private fun brightness(position: Float) = (1 - position) * (1 - position)
 
     /** A sweep gradient goes by position, so place the colors where the outline has the matching direction. */
     private fun createShader(width: Float, height: Float): SweepGradient {
@@ -73,9 +83,11 @@ class GlassRim(val radius: Float, private val width: Float, private val alphas: 
     }
 
     companion object {
-        private const val PEAK = 0.25f
-
-        fun create(radius: Float, density: Float, isNight: Boolean) = GlassRim(radius, Tokens.EFFECT_GLASS_RIM_WIDTH_DP * density,
-            if (isNight) Tokens.EFFECT_GLASS_RIM_ALPHA_DARK else Tokens.EFFECT_GLASS_RIM_ALPHA_LIGHT)
+        /** [onBlur] is only for glass with nothing but the blurred app behind it */
+        fun create(radius: Float, density: Float, isNight: Boolean, onBlur: Boolean = false): GlassRim {
+            val width = Tokens.EFFECT_GLASS_RIM_WIDTH_DP * density
+            val clear = if (isNight && onBlur) GlassRim(radius, width, Tokens.EFFECT_GLASS_RIM_CLEAR_ALPHA) else null
+            return GlassRim(radius, width, if (isNight) Tokens.EFFECT_GLASS_RIM_ALPHA_DARK else Tokens.EFFECT_GLASS_RIM_ALPHA_LIGHT, clear)
+        }
     }
 }

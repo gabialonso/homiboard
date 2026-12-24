@@ -16,7 +16,7 @@ import androidx.core.graphics.ColorUtils
 /** Background of a key made of glass: a bit lighter at the bottom, with a lit edge. Nothing is drawn if [top] is transparent. */
 class GlassKeyDrawable(
     private val top: Int, private val bottom: Int, private val pressedOverlay: Int,
-    private val normalRim: GlassRim, private val roundRim: GlassRim
+    private val normalRim: GlassRim, private val roundRim: GlassRim, private val grain: Paint? = null
 ) : Drawable() {
     /** whether the ends are half circles */
     var isRound = false
@@ -42,6 +42,7 @@ class GlassKeyDrawable(
         val radius = rim.radiusFor(width, height)
         canvas.translate(bounds.left.toFloat(), bounds.top.toFloat())
         canvas.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), radius, radius, paint)
+        grain?.let { canvas.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), radius, radius, it) }
         if (visible) rim.draw(canvas, width, height)
         canvas.translate(-bounds.left.toFloat(), -bounds.top.toFloat())
     }

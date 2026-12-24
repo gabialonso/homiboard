@@ -20,11 +20,11 @@ object Tokens {
     const val COLOR_SWITCH_OFF_DARK = 0xFF505050.toInt()
     const val COLOR_SELECTED_LIGHT = 0x0F000000.toInt()
     const val COLOR_SELECTED_DARK = 0x1EFFFFFF.toInt()
-    const val COLOR_HINT_ALPHA = 0.69f
+    const val COLOR_HINT_ALPHA = 0.74f
     const val COLOR_PRESSED_LIGHT = 0x1E000000.toInt()
     const val COLOR_PRESSED_DARK = 0x59FFFFFF.toInt()
     const val EFFECT_GLASS_PANEL_ALPHA_LIGHT = 0.75f
-    const val EFFECT_GLASS_PANEL_ALPHA_DARK = 0.85f
+    const val EFFECT_GLASS_PANEL_ALPHA_DARK = 0.75f
     const val EFFECT_GLASS_KEY_ALPHA_TOP_LIGHT = 0.91f
     const val EFFECT_GLASS_KEY_ALPHA_TOP_DARK = 0.113f
     const val EFFECT_GLASS_KEY_ALPHA_BOTTOM_LIGHT = 0.95f
@@ -34,7 +34,8 @@ object Tokens {
     const val EFFECT_GLASS_GRAIN_ALPHA_LIGHT = 0.04f
     const val EFFECT_GLASS_GRAIN_ALPHA_DARK = 0.04f
     val EFFECT_GLASS_RIM_ALPHA_LIGHT = floatArrayOf(0.5f, 0.342f, 0.361f, 0.488f, 0.5f, 0.5f, 0.496f, 0.341f, 0.339f, 0.488f, 0.5f, 0.5f)
-    val EFFECT_GLASS_RIM_ALPHA_DARK = floatArrayOf(0.084f, 0.015f, 0.014f, 0.064f, 0.129f, 0.128f, 0.062f, 0.059f, 0.059f, 0.08f, 0.158f, 0.167f)
+    val EFFECT_GLASS_RIM_ALPHA_DARK = floatArrayOf(0.259f, 0.079f, 0.036f, 0.053f, 0.132f, 0.163f, 0.099f, 0.049f, 0.039f, 0.115f, 0.331f, 0.407f)
+    val EFFECT_GLASS_RIM_CLEAR_ALPHA = floatArrayOf(0.61f, 0.23f, 0.16f, 0.21f, 0.35f, 0.42f, 0.3f, 0.19f, 0.17f, 0.32f, 0.8f, 0.93f)
     const val EFFECT_GLASS_RIM_WIDTH_DP = 2f
     const val EFFECT_ELEVATION_TAB_BAR_DP = 12f
     const val EFFECT_ELEVATION_POPUP_DP = 6f

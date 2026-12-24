@@ -21,6 +21,7 @@ import androidx.core.graphics.drawable.DrawableCompat
 import helium314.keyboard.design.Tokens
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.ColorType.*
+import helium314.keyboard.latin.glass.GlassGrain
 import helium314.keyboard.latin.glass.GlassKeyDrawable
 import helium314.keyboard.latin.glass.GlassRim
 import helium314.keyboard.latin.utils.brightenOrDarken
@@ -92,7 +93,7 @@ class GlassColors private constructor(
         if (isNight) Tokens.EFFECT_GLASS_PANEL_ALPHA_DARK else Tokens.EFFECT_GLASS_PANEL_ALPHA_LIGHT)
 
     /** light caught by the edge of the panel and the keys */
-    fun createRim(radius: Float, density: Float) = GlassRim.create(radius, density, isNight)
+    fun createRim(radius: Float, density: Float, onBlur: Boolean = false) = GlassRim.create(radius, density, isNight, onBlur)
 
     override fun get(color: ColorType) = base.get(color)
 
@@ -138,6 +139,16 @@ class GlassColors private constructor(
         if (view.background == null)
             view.setBackgroundColor(Color.WHITE)
         setColor(view.background, color)
+    }
+
+    fun createGrain() = GlassGrain.paint(if (isNight) Tokens.EFFECT_GLASS_GRAIN_ALPHA_DARK else Tokens.EFFECT_GLASS_GRAIN_ALPHA_LIGHT)
+
+    /** The popup of a suggested word is above the keyboard, so it can be the same glass as the panel if there is a [blur] behind it. */
+    fun createWordPopupBackground(blur: Boolean): Drawable {
+        val color = if (blur) panelTint else panelColor
+        val rim = createRim(Tokens.SHAPE_RADIUS_PANEL_DP * density, density, blur)
+        return GlassKeyDrawable(color, color, Color.TRANSPARENT, rim, rim, if (blur) createGrain() else null)
+            .apply { padding = (Tokens.SPACE_KEY_GAP_DP * density).toInt() }
     }
 
     /** A pill for the short messages shown on top of the keyboard. */

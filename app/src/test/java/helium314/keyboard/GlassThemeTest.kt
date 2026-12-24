@@ -11,6 +11,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.View
+import android.view.WindowManager
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.FrameLayout
@@ -282,6 +283,40 @@ class GlassThemeTest {
         assertEquals("dos", removed)
     }
 
+    @Test fun wordPopupIsOnlyTranslucentOnABlur() {
+        for (night in listOf(true, false)) {
+            val colors = GlassColors.create(latinIME, night)
+            val fill = { blur: Boolean ->
+                val bitmap = Bitmap.createBitmap(300, 200, Bitmap.Config.ARGB_8888)
+                colors.createWordPopupBackground(blur).apply { setBounds(0, 0, 300, 200) }.draw(Canvas(bitmap))
+                bitmap.getPixel(150, 100)
+            }
+            assertEquals(colors.panelColor, fill(false))
+            assertTrue(Color.alpha(fill(true)) in 1..254)
+        }
+    }
+
+    @Test fun wordPopupIsOpaqueIfTheSystemRefusesTheBlur() {
+        showKeyboard()
+        val view = View.inflate(KeyboardSwitcher.getInstance().mainKeyboardView!!.context, R.layout.more_suggestions, null)
+            .findViewById<MoreSuggestionsView>(R.id.more_suggestions_view)
+        view.showBlur { throw WindowManager.BadTokenException() }
+        val bitmap = Bitmap.createBitmap(300, 200, Bitmap.Config.ARGB_8888)
+        view.background.apply { setBounds(0, 0, 300, 200) }.draw(Canvas(bitmap))
+        assertEquals((Settings.getValues().mColors as GlassColors).panelColor, bitmap.getPixel(150, 100))
+    }
+
+    // the edge lights up in the colors of the app, but never shows an app that is not blurred
+    @Test fun edgeOfDarkGlassLetsMoreOfTheAppThrough() {
+        val alpha = { blur: Boolean, y: Int ->
+            val bitmap = Bitmap.createBitmap(300, 200, Bitmap.Config.ARGB_8888)
+            GlassColors.create(latinIME, true).createWordPopupBackground(blur).apply { setBounds(0, 0, 300, 200) }.draw(Canvas(bitmap))
+            Color.alpha(bitmap.getPixel(150, y))
+        }
+        assertTrue(alpha(true, 0) < alpha(true, 100) - 20, "edge ${alpha(true, 0)}, inside ${alpha(true, 100)}")
+        assertEquals(255, alpha(false, 0))
+    }
+
     @Test fun wordsInPopupsAreReadable() {
         for (night in listOf(true, false)) {
             val colors = GlassColors.create(latinIME, night)
@@ -372,6 +407,7 @@ class GlassThemeTest {
         assertEquals(light.sortedDescending(), light)
         assertEquals(4, light.distinct().size, "$light")
         assertEquals(0, light.last())
+        assertEquals(255, Color.alpha(bitmap.getPixel(50, 0))) // the very edge has all of the light
     }
 
     // texture for the blurred panel: it must show, without changing the color or repeating as a flat tint
@@ -399,6 +435,9 @@ class GlassThemeTest {
                 val contrast = ColorUtils.calculateContrast(colors.get(ColorType.KEY_TEXT), background)
                 assertTrue(contrast >= 4.5, "$type has contrast $contrast, night: $night, app: ${Integer.toHexString(app)}")
             }
+            // suggested words which are not chosen are dimmed
+            val words = ColorUtils.calculateContrast(ColorUtils.compositeColors(colors.get(ColorType.KEY_HINT_TEXT), panel), panel)
+            assertTrue(words >= 4.5, "dimmed words have contrast $words, night: $night, app: ${Integer.toHexString(app)}")
         }
     }
 

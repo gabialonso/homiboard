@@ -65,9 +65,8 @@ class GlassPanelView(context: Context, attrs: AttributeSet?) : View(context, att
 
     private fun setMaterial(colors: GlassColors, blur: Boolean) {
         sheet.setColor(if (blur) colors.panelTint else colors.panelColor)
-        rim = colors.createRim(radius, density)
-        grain = if (!blur) null else GlassGrain.paint(
-            if (colors.isNight) Tokens.EFFECT_GLASS_GRAIN_ALPHA_DARK else Tokens.EFFECT_GLASS_GRAIN_ALPHA_LIGHT)
+        rim = colors.createRim(radius, density, blur)
+        grain = if (blur) colors.createGrain() else null
         invalidate()
     }
 

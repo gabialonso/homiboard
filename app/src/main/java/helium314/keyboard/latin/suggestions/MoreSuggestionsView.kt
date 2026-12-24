@@ -12,6 +12,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import helium314.keyboard.accessibility.AccessibilityUtils
+import helium314.keyboard.design.Tokens
 import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.KeyboardActionListener
@@ -19,6 +20,9 @@ import helium314.keyboard.keyboard.MainKeyboardView
 import helium314.keyboard.keyboard.PopupKeysKeyboardView
 import helium314.keyboard.keyboard.PopupKeysPanel
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.common.GlassColors
+import helium314.keyboard.latin.glass.BlurWindow
+import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.suggestions.MoreSuggestions.MoreSuggestionKey
 import helium314.keyboard.latin.utils.Log
 import kotlin.math.abs
@@ -52,6 +56,8 @@ class MoreSuggestionsView @JvmOverloads constructor(
         }
     }
 
+    private var hasBlur = false
+    private var blurWindow: BlurWindow? = null
     lateinit var listener: SuggestionStripView.Listener
     lateinit var mainKeyboardView: MainKeyboardView
     lateinit var onRemove: (String) -> Unit
@@ -118,6 +124,43 @@ class MoreSuggestionsView @JvmOverloads constructor(
         dismissPopupKeysPanel()
     }
 
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (hasBlur) post { if (isAttachedToWindow) showBlur() } // not positioned yet
+    }
+
+    /** The blur is only decoration, so if the system refuses it we use an opaque popup instead of crashing. */
+    internal fun showBlur(createWindow: () -> BlurWindow = ::createBlurWindow) {
+        try {
+            blurWindow = createWindow()
+            blurWindow?.update()
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "blur failed, using an opaque popup", e)
+            blurWindow?.dismiss()
+            blurWindow = null
+            setGlass(false)
+        }
+    }
+
+    private fun createBlurWindow(): BlurWindow {
+        val density = resources.displayMetrics.density
+        return BlurWindow(this, Tokens.SHAPE_RADIUS_PANEL_DP * density, (Tokens.EFFECT_BLUR_RADIUS_DP * density).toInt())
+    }
+
+    private fun setGlass(blur: Boolean) {
+        val colors = Settings.getValues().mColors as? GlassColors ?: return
+        hasBlur = blur
+        background = colors.createWordPopupBackground(blur)
+        // the shadow would be visible through the glass
+        elevation = if (blur) 0f else Tokens.EFFECT_ELEVATION_POPUP_DP * resources.displayMetrics.density
+    }
+
+    override fun onDetachedFromWindow() {
+        blurWindow?.dismiss()
+        blurWindow = null
+        super.onDetachedFromWindow()
+    }
+
     internal fun show(
         suggestedWords: SuggestedWords, fromIndex: Int, container: View,
         layoutHelper: SuggestionStripLayoutHelper, parentView: View, removable: String?, x: Int
@@ -130,6 +173,7 @@ class MoreSuggestionsView @JvmOverloads constructor(
             layoutHelper.maxMoreSuggestionsRow, parentKeyboard, removable
         ).build()
         setKeyboard(keyboard)
+        setGlass(BlurWindow.isAvailable(this))
         container.measure(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
 
         val pointY = -layoutHelper.mMoreSuggestionsBottomGap
