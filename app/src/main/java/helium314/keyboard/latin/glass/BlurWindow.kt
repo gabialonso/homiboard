@@ -19,6 +19,7 @@ class BlurWindow(private val panel: View, radius: Float, blurRadius: Int) {
     private val bounds = Rect()
 
     init {
+        dialog.setContentView(View(panel.context)) // creates the decor view, which is necessary for setting the blur
         window.setType(LayoutParams.TYPE_APPLICATION_MEDIA) // the only public type placed behind its parent
         window.setFlags(FLAGS, FLAGS or LayoutParams.FLAG_DIM_BEHIND)
         window.setGravity(Gravity.TOP or Gravity.START)
@@ -31,7 +32,6 @@ class BlurWindow(private val panel: View, radius: Float, blurRadius: Int) {
             fitInsetsTypes = 0
             layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
         }
-        dialog.setContentView(View(panel.context))
     }
 
     /** Moves the blur to where the panel is, extended by [extraHeight] at the bottom. */

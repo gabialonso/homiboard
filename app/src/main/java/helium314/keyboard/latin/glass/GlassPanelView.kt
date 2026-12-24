@@ -60,16 +60,17 @@ class GlassPanelView(context: Context, attrs: AttributeSet?) : View(context, att
         if (applied == colors.isNight to blur) return
 
         clear()
+        applied = colors.isNight to blur
+        setMaterial(colors, blur)
+        if (blur) updateBlurWindow { BlurWindow(this, radius, (BLUR_RADIUS_DP * density).toInt()) }
+        Log.i(TAG, "night: ${colors.isNight}, blur: ${blurWindow != null}")
+    }
+
+    private fun setMaterial(colors: GlassColors, blur: Boolean) {
         val color = if (blur) colors.panelTint else colors.panelColor
         sheet.colors = intArrayOf(ColorUtils.compositeColors(colors.panelSheen, color), color, color)
         edge.shader = LinearGradient(0f, 0f, 0f, 2 * radius, colors.panelEdge, Color.TRANSPARENT, Shader.TileMode.CLAMP)
         invalidate()
-        if (blur) {
-            blurWindow = BlurWindow(this, radius, (BLUR_RADIUS_DP * density).toInt())
-            updateBlurWindow()
-        }
-        applied = colors.isNight to blur
-        Log.i(TAG, "night: ${colors.isNight}, blur: $blur")
     }
 
     /** Places the panel behind [keyboard], extended below the navigation bar unless the keyboard is floating. */
@@ -107,8 +108,17 @@ class GlassPanelView(context: Context, attrs: AttributeSet?) : View(context, att
 
     private fun isFloating() = Settings.getValues()?.mIsFloatingKeyboard == true
 
-    private fun updateBlurWindow() {
-        blurWindow?.update(hiddenHeight())
+    /** The blur is only decoration, so if the system refuses it we use an opaque panel instead of crashing. */
+    private fun updateBlurWindow(getWindow: () -> BlurWindow? = { blurWindow }) {
+        try {
+            blurWindow = getWindow()
+            blurWindow?.update(hiddenHeight())
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "blur failed, using an opaque panel", e)
+            blurWindow?.dismiss()
+            blurWindow = null
+            (Settings.getValues()?.mColors as? GlassColors)?.let { setMaterial(it, false) }
+        }
     }
 
     private fun clear() {

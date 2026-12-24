@@ -15,6 +15,7 @@ import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.common.GlassColors
+import helium314.keyboard.latin.glass.BlurWindow
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.setFloatingKeyboardEnabled
 import helium314.keyboard.latin.utils.prefs
@@ -22,16 +23,24 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowLooper
+import org.robolectric.shadows.ShadowSystemProperties
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** There is no HyperOS here, so this is about the fallback, which must never leave keys without a background. */
 @RunWith(RobolectricTestRunner::class)
 @Config(shadows = [ShadowInputMethodService::class])
 class GlassThemeTest {
+    init {
+        // read once by the framework, without this it ignores blur
+        ShadowSystemProperties.override("ro.surface_flinger.supports_background_blur", "1")
+    }
+
     private val latinIME = Robolectric.setupService(LatinIME::class.java)
 
     // the preferences object is static, so changes would be visible in the next test
@@ -57,6 +66,15 @@ class GlassThemeTest {
         latinIME.prefs().edit { putBoolean(Settings.PREF_THEME_KEY_BORDERS, false) }
         val colors = KeyboardTheme.getColorsForCurrentTheme(latinIME) as GlassColors
         assertEquals(0, Color.alpha(colors.get(ColorType.KEY_BACKGROUND)))
+    }
+
+    @Test fun blurWindowIsShownBehindPanel() {
+        val panel = showKeyboard()
+        val blurWindow = BlurWindow(panel, 28f, 40)
+        blurWindow.update(0)
+        assertTrue(ShadowDialog.getLatestDialog().isShowing)
+        blurWindow.dismiss()
+        assertFalse(ShadowDialog.getLatestDialog().isShowing)
     }
 
     @Test fun textIsReadableOnAnyApp() {
