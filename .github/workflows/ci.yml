@@ -31,10 +31,7 @@ jobs:
           python3 design/tools/test_generate_tokens.py
           python3 design/tools/generate_tokens.py --check --release
       - name: Test
-        run: |
-          # if the tests hang, show what the test processes are waiting for
-          (sleep 480; for pid in $(jps | awk '/GradleWorkerMain/ {print $1}'); do jstack "$pid"; done) &
-          ./gradlew :app:testRunTestsUnitTest
+        run: ./gradlew :app:testRunTestsUnitTest
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

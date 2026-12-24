@@ -105,10 +105,7 @@ android {
             isIncludeAndroidResources = true
             all {
                 it.maxParallelForks = 4
-                if (System.getenv("CI") != null) { // to see which test a hanging run stops at
-                    it.testLogging.events("started", "passed", "failed")
-                    it.timeout.set(Duration.ofMinutes(20))
-                }
+                it.timeout.set(Duration.ofMinutes(20)) // fail instead of waiting forever if a test hangs
             }
         }
     }

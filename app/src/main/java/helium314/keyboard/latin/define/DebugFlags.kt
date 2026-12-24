@@ -58,7 +58,8 @@ $stackTrace
 Last log:
 ${Log.getLog(100).joinToString("\n")}
 """)
-        defaultUncaughtExceptionHandler!!.uncaughtException(t, e)
+        // there is no default handler in tests, and failing here would hide the exception and hang the coroutine
+        defaultUncaughtExceptionHandler?.uncaughtException(t, e) ?: e.printStackTrace()
     }
 
     private fun writeCrashReportToFile(text: String) {
