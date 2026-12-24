@@ -8,16 +8,14 @@ package helium314.keyboard.latin.suggestions;
 
 import android.content.Context;
 import android.graphics.Paint;
-import android.graphics.drawable.Drawable;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
 
+import helium314.keyboard.design.Tokens;
 import helium314.keyboard.keyboard.Key;
 import helium314.keyboard.keyboard.Keyboard;
 import helium314.keyboard.keyboard.internal.KeyboardBuilder;
-import helium314.keyboard.keyboard.internal.KeyboardIconsSet;
 import helium314.keyboard.keyboard.internal.KeyboardParams;
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode;
 import helium314.keyboard.latin.R;
@@ -39,8 +37,6 @@ public final class MoreSuggestions extends Keyboard {
         private static final int MAX_COLUMNS_IN_ROW = 3;
         private int mNumRows;
         private boolean mRemovable;
-        public Drawable mDivider;
-        public int mDividerWidth;
 
         public MoreSuggestionsParam() {
             super();
@@ -50,8 +46,6 @@ public final class MoreSuggestions extends Keyboard {
                 final int maxWidth, final int minWidth, final int maxRow, final Paint paint,
                 final Context context) {
             clearKeys();
-            mDivider = ContextCompat.getDrawable(context, R.drawable.more_suggestions_divider);
-            mDividerWidth = mDivider == null ? 0 : mDivider.getIntrinsicWidth();
             final float padding = context.getResources().getDimension(R.dimen.config_more_suggestions_key_horizontal_padding);
 
             int row = 0;
@@ -70,7 +64,7 @@ public final class MoreSuggestions extends Keyboard {
                 mWidths[index] = (int)(TypefaceUtils.getStringWidth(word, paint) + padding);
                 final int numColumn = index - rowStartIndex + 1;
                 final int columnWidth =
-                        (maxWidth - mDividerWidth * (numColumn - 1)) / numColumn;
+                        maxWidth / numColumn;
                 if (numColumn > MAX_COLUMNS_IN_ROW
                         || !fitInWidth(rowStartIndex, index + 1, columnWidth)) {
                     if ((row + 1) >= maxRow) {
@@ -111,7 +105,7 @@ public final class MoreSuggestions extends Keyboard {
                     index++;
                 }
                 maxRowWidth = Math.max(maxRowWidth,
-                        maxKeyWidth * numColumnInRow + mDividerWidth * (numColumnInRow - 1));
+                        maxKeyWidth * numColumnInRow);
             }
             return maxRowWidth;
         }
@@ -134,7 +128,7 @@ public final class MoreSuggestions extends Keyboard {
 
         public int getX(final int index) {
             final int columnNumber = getColumnNumber(index);
-            return columnNumber * (getWidth(index) + mDividerWidth);
+            return columnNumber * getWidth(index);
         }
 
         public int getY(final int index) {
@@ -144,7 +138,7 @@ public final class MoreSuggestions extends Keyboard {
 
         public int getWidth(final int index) {
             final int numColumnInRow = getNumColumnInRow(index);
-            return (mOccupiedWidth - mDividerWidth * (numColumnInRow - 1)) / numColumnInRow;
+            return mOccupiedWidth / numColumnInRow;
         }
 
         public void markAsEdgeKey(final Key key, final int index) {
@@ -185,7 +179,9 @@ public final class MoreSuggestions extends Keyboard {
             final int xmlId = R.xml.kbd_suggestions_pane_template;
             mParams.mId = parentKeyboard.mId;
             readAttributes(xmlId);
-            mParams.mVerticalGap = mParams.mTopPadding = parentKeyboard.mVerticalGap / 2;
+            // apart like keys
+            mParams.mHorizontalGap = mParams.mVerticalGap = mParams.mTopPadding =
+                    Math.round(Tokens.SPACE_KEY_GAP_DP * getMContext().getResources().getDisplayMetrics().density);
             mPaneView.updateKeyboardGeometry(mParams.mDefaultAbsoluteRowHeight);
             mRemovableWord = removableWord;
             mParams.mRemovable = removableWord != null;
@@ -217,16 +213,9 @@ public final class MoreSuggestions extends Keyboard {
                 final Key key = new MoreSuggestionKey(word, info, index, params);
                 params.markAsEdgeKey(key, index);
                 params.onAddKey(key);
-                final int columnNumber = params.getColumnNumber(index);
-                final int numColumnInRow = params.getNumColumnInRow(index);
-                if (columnNumber < numColumnInRow - 1) {
-                    final Divider divider = new Divider(params, params.mDivider, x + width, y,
-                            params.mDividerWidth, params.mDefaultAbsoluteRowHeight);
-                    params.onAddKey(divider);
-                }
             }
             if (mRemovableWord != null) { // at the bottom, next to the finger
-                final Key key = new RemoveKey(mRemovableWord, params);
+                final Key key = new RemoveKey(getMContext().getString(R.string.do_not_suggest, mRemovableWord), mRemovableWord, params);
                 key.markAsBottomEdge(params);
                 key.markAsLeftEdge(params);
                 key.markAsRightEdge(params);
@@ -252,31 +241,12 @@ public final class MoreSuggestions extends Keyboard {
     public static final class RemoveKey extends Key {
         public final String mWord;
 
-        RemoveKey(final String word, final MoreSuggestionsParam params) {
-            super(null, KeyboardIconsSet.NAME_BIN, KeyCode.MULTIPLE_CODE_POINTS,
-                    word, null, 0, Key.BACKGROUND_TYPE_NORMAL,
+        RemoveKey(final String label, final String word, final MoreSuggestionsParam params) {
+            super(label, null, KeyCode.MULTIPLE_CODE_POINTS,
+                    word, null, Key.LABEL_FLAGS_AUTO_X_SCALE, Key.BACKGROUND_TYPE_NORMAL,
                     0, params.mNumRows * params.mDefaultAbsoluteRowHeight + params.mTopPadding, params.mOccupiedWidth,
                     params.mDefaultAbsoluteRowHeight, params.mHorizontalGap, params.mVerticalGap);
             mWord = word;
-        }
-    }
-
-    private static final class Divider extends Key.Spacer {
-        private final Drawable mIcon;
-
-        public Divider(final KeyboardParams params, final Drawable icon, final int x,
-                final int y, final int width, final int height) {
-            super(params, x, y, width, height);
-            mIcon = icon;
-        }
-
-        @Override
-        public Drawable getIcon(final KeyboardIconsSet iconSet, final int alpha) {
-            // KeyboardIconsSet and alpha are unused. Use the icon that has been passed to the
-            // constructor.
-            // TODO: Drawable itself should have an alpha value.
-            mIcon.setAlpha(128);
-            return mIcon;
         }
     }
 }

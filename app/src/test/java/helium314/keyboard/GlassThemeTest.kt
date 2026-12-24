@@ -19,11 +19,11 @@ import android.widget.TextView
 import androidx.core.content.edit
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
+import helium314.keyboard.accessibility.KeyCodeDescriptionMapper
 import helium314.keyboard.design.Tokens
 import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.KeyboardTheme
-import helium314.keyboard.keyboard.internal.KeyboardIconsSet
 import helium314.keyboard.latin.InputStyle
 import helium314.keyboard.latin.InputView
 import helium314.keyboard.latin.LatinIME
@@ -267,9 +267,11 @@ class GlassThemeTest {
         val panel = MoreSuggestions.Builder(view.context, view)
             .layout(words, words.size, 900, 300, 3, KeyboardSwitcher.getInstance().mainKeyboardView!!.keyboard!!, "dos")
             .build()
-        val key = panel.sortedKeys.single { it !is Key.Spacer }
-        assertEquals(KeyboardIconsSet.NAME_BIN, key.iconName)
+        val key = panel.sortedKeys.single()
+        assertEquals(latinIME.getString(R.string.do_not_suggest, "dos"), key.label) // an icon alone does not say what it does
         assertEquals("dos", (key as MoreSuggestions.RemoveKey).mWord)
+        val spoken = KeyCodeDescriptionMapper.instance.getDescriptionForKey(latinIME, panel, key, false)
+        assertEquals(key.label, spoken)
         assertTrue(key.width > panel.mOccupiedWidth * 0.9, "${key.width}")
         var removed: String? = null
         view.onRemove = { removed = it }
@@ -277,6 +279,16 @@ class GlassThemeTest {
         MoreSuggestionsView::class.java.getDeclaredMethod("onKeyInput", Key::class.java, Int::class.java, Int::class.java)
             .apply { isAccessible = true }.invoke(view, key, 0, 0)
         assertEquals("dos", removed)
+    }
+
+    @Test fun wordsInPopupsAreReadable() {
+        for (night in listOf(true, false)) {
+            val colors = GlassColors.create(latinIME, night)
+            val pill = ColorUtils.compositeColors(colors.get(ColorType.MORE_SUGGESTIONS_WORD_BACKGROUND),
+                colors.get(ColorType.MORE_SUGGESTIONS_BACKGROUND))
+            val contrast = ColorUtils.calculateContrast(colors.get(ColorType.POPUP_KEY_TEXT), pill)
+            assertTrue(contrast >= 4.5, "contrast $contrast, night: $night")
+        }
     }
 
     @Test fun blurWindowIsShownBehindPanel() {

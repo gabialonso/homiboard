@@ -237,4 +237,6 @@
     <string name="theme_mode_dark">Oscuro</string>
     <string name="settings_category_keyboard">Teclado</string>
     <string name="settings_category_key_press">Al pulsar una tecla</string>
+    <!-- Action in the popup of a suggested word, %s is the word -->
+    <string name="do_not_suggest">No sugerir «%s»</string>
 </resources>

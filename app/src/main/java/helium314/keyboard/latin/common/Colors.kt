@@ -172,8 +172,8 @@ class GlassColors private constructor(
     }
 
     override fun createKeyBackground(color: ColorType): Drawable {
-        // keys in popups are only visible when selected
-        val isInPopup = color == POPUP_KEYS_BACKGROUND || color == MORE_SUGGESTIONS_WORD_BACKGROUND
+        // letters in the popup of a key are only visible when selected, words of the strip are pills like keys
+        val isInPopup = color == POPUP_KEYS_BACKGROUND
         val bottom = if (isInPopup) Color.TRANSPARENT else get(color)
         // the action key has a solid color, the others let the panel through
         val top = if (color == ACTION_KEY_BACKGROUND || color == ACTION_KEY_POPUP_KEYS_BACKGROUND || Color.alpha(bottom) == 0) bottom
@@ -196,13 +196,15 @@ class GlassColors private constructor(
             val colors = EnumMap<ColorType, Int>(ColorType::class.java)
             ColorType.entries.forEach {
                 colors[it] = when (it) {
-                    KEY_BACKGROUND, FUNCTIONAL_KEY_BACKGROUND, SPACE_BAR_BACKGROUND, CLIPBOARD_SUGGESTION_BACKGROUND, EMOJI_SEARCH_BACKGROUND -> key
+                    KEY_BACKGROUND, FUNCTIONAL_KEY_BACKGROUND, SPACE_BAR_BACKGROUND, CLIPBOARD_SUGGESTION_BACKGROUND, EMOJI_SEARCH_BACKGROUND,
+                        MORE_SUGGESTIONS_WORD_BACKGROUND -> key
                     TOOL_BAR_EXPAND_KEY_BACKGROUND -> Color.TRANSPARENT
                     ACTION_KEY_BACKGROUND, ACTION_KEY_POPUP_KEYS_BACKGROUND, GESTURE_TRAIL, EMOJI_CATEGORY_SELECTED,
                         CLIPBOARD_PIN, TOOL_BAR_KEY_ENABLED_BACKGROUND -> accent
                     ACTION_KEY_ICON -> Color.WHITE
-                    KEY_PREVIEW_BACKGROUND, POPUP_KEYS_BACKGROUND, MORE_SUGGESTIONS_BACKGROUND, GESTURE_PREVIEW,
-                        MORE_SUGGESTIONS_WORD_BACKGROUND, AUTOFILL_BACKGROUND_CHIP -> popup
+                    KEY_PREVIEW_BACKGROUND, POPUP_KEYS_BACKGROUND, GESTURE_PREVIEW, AUTOFILL_BACKGROUND_CHIP -> popup
+                    // like a small keyboard, so the words in it look like keys
+                    MORE_SUGGESTIONS_BACKGROUND -> getPanelColor(isNight)
                     KEY_HINT_TEXT, SPACE_BAR_TEXT -> hint
                     // transparent, but the brightness decides about the color of the navigation bar icons
                     NAVIGATION_BAR, MAIN_BACKGROUND, STRIP_BACKGROUND, ONE_HANDED_MODE_BUTTON ->

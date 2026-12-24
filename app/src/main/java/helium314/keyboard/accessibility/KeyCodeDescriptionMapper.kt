@@ -8,6 +8,7 @@ package helium314.keyboard.accessibility
 
 import android.content.Context
 import android.text.TextUtils
+import helium314.keyboard.latin.suggestions.MoreSuggestions
 import helium314.keyboard.latin.utils.Log
 import android.util.SparseIntArray
 import android.view.inputmethod.EditorInfo
@@ -75,6 +76,7 @@ internal class KeyCodeDescriptionMapper private constructor() {
             return getDescriptionForActionKey(context, keyboard, key)
         }
         if (code == KeyCode.MULTIPLE_CODE_POINTS) {
+            if (key is MoreSuggestions.RemoveKey) return key.label // the output is the word which would be removed
             return key.outputText ?: context.getString(R.string.spoken_description_unknown)
         }
         // Just attempt to speak the description.
