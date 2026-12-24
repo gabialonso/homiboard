@@ -12,6 +12,7 @@ import helium314.keyboard.latin.utils.LayoutType
 import helium314.keyboard.latin.utils.POPUP_KEYS_LAYOUT
 import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.SubtypeUtilsAdditional
+import helium314.keyboard.latin.utils.getSecondaryLocales
 import helium314.keyboard.latin.utils.prefs
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -36,6 +37,14 @@ class SubtypeTest {
         params.mId = KeyboardLayoutSet.getFakeKeyboardId(KeyboardElement.ALPHABET)
         params.mPopupKeyOrder.add(POPUP_KEYS_LAYOUT)
         LocaleKeyboardInfos.addLocaleKeyTextsToParams(latinIME, params, LocaleKeyboardInfos.POPUP_KEYS_NORMAL)
+    }
+
+    @Test fun spanishAndEnglishAreUsedTogetherByDefault() {
+        val secondary = { tag: String ->
+            getSecondaryLocales(SubtypeSettings.getResourceSubtypesForLocale(tag.constructLocale()).first().extraValue).map { it.toLanguageTag() }
+        }
+        for (tag in listOf("es", "es-US", "es-419")) assertEquals(listOf("en-US"), secondary(tag))
+        for (tag in listOf("en-US", "en-GB")) assertEquals(listOf("es"), secondary(tag))
     }
 
     @Test fun emptyAdditionalSubtypesResultsInEmptyList() {
