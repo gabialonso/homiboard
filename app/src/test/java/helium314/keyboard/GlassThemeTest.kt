@@ -174,7 +174,9 @@ class GlassThemeTest {
     @Test fun lightOfAPressedKeySpreadsToItsNeighbors() {
         val keyboard = KeyboardPixels()
         val before = keyboard.besideG() to keyboard.farFromG()
+        val background = keyboard.betweenKeys()
         keyboard.press()
+        assertEquals(background, keyboard.betweenKeys(), "light on the background")
         assertNotEquals(before.first, keyboard.besideG(), "no light on the key next to the pressed one")
         assertEquals(before.second, keyboard.farFromG(), "light reaches too far")
         keyboard.release()
@@ -211,15 +213,19 @@ class GlassThemeTest {
 
         private fun key(letter: Char) = view.keyboard!!.sortedKeys.single { it.code == letter.code }
 
-        // the right edge of the key, where there is no label
-        private fun pixel(key: Key): Int {
+        // at the vertical center of the letters
+        private fun pixel(x: Int): Int {
             val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
             view.draw(Canvas(bitmap))
-            return bitmap.getPixel(view.paddingLeft + key.drawX + key.drawWidth - 3, view.paddingTop + key.y + key.height / 2)
+            return bitmap.getPixel(view.paddingLeft + x, view.paddingTop + g.y + g.height / 2)
         }
 
-        fun besideG() = pixel(key('f'))
-        fun farFromG() = pixel(key('s'))
+        // the right edge of the key, where there is no label
+        private fun rightEdge(key: Key) = key.drawX + key.drawWidth - 3
+
+        fun besideG() = pixel(rightEdge(key('f')))
+        fun farFromG() = pixel(rightEdge(key('s')))
+        fun betweenKeys() = pixel((key('f').let { it.drawX + it.drawWidth } + g.drawX) / 2)
 
         fun press() {
             view.onKeyPressed(g, false)

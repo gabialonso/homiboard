@@ -345,13 +345,18 @@ public class KeyboardView extends View {
             final Drawable background = key.selectBackgroundDrawable(
                     mKeyBackground, mFunctionalKeyBackground, mSpacebarBackground, mActionKeyBackground);
             if (background instanceof GlassKeyDrawable glass)
-                glass.setRound(this instanceof PopupKeysKeyboardView || key.hasActionKeyBackground() || key.getCode() == KeyCode.SYMBOL_ALPHA
-                        || mKeyboard.mId.getElement().isBottomRow()); // of emojis and clipboard
+                glass.setRound(isRoundKey(key));
             onDrawKeyBackground(key, canvas, background);
         }
         onDrawKeyTopVisuals(key, canvas, paint, params);
 
         canvas.translate(-keyDrawX, -keyDrawY);
+    }
+
+    /** whether the ends of the key are half circles */
+    boolean isRoundKey(@NonNull final Key key) {
+        return this instanceof PopupKeysKeyboardView || key.hasActionKeyBackground() || key.getCode() == KeyCode.SYMBOL_ALPHA
+                || mKeyboard.mId.getElement().isBottomRow(); // of emojis and clipboard
     }
 
     // Draw key background.
