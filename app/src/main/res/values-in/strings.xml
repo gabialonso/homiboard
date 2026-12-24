@@ -450,6 +450,5 @@
     <string name="landscape">Lanskap</string>
     <string name="emoji_search_title">Cari emoji</string>
     <string name="search_field_placeholder">Cari</string>
-    <string name="ask_later">Tanya saya nanti</string>
     <string name="spell_check_suggestions">Tampilkan saran pengecekan ejaan</string>
 </resources>

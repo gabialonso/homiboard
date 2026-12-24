@@ -29,8 +29,6 @@ import helium314.keyboard.settings.screens.SecondaryLayoutScreen
 import helium314.keyboard.settings.screens.SubtypeScreen
 import helium314.keyboard.settings.screens.TextCorrectionScreen
 import helium314.keyboard.settings.screens.ToolbarScreen
-import helium314.keyboard.settings.screens.gesturedata.GestureDataScreen
-import helium314.keyboard.settings.screens.gesturedata.ReviewScreen
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -77,12 +75,6 @@ fun SettingsNavHost(
         composable(SettingsDestination.GestureTyping) {
             GestureTypingScreen(onClickBack = ::goBack)
         }
-        composable(SettingsDestination.DataGathering) {
-            GestureDataScreen(onClickBack = ::goBack)
-        }
-        composable(SettingsDestination.DataReview) {
-            ReviewScreen(onClickBack = ::goBack)
-        }
         composable(SettingsDestination.Advanced) {
             AdvancedSettingsScreen(onClickBack = ::goBack)
         }
@@ -125,8 +117,6 @@ object SettingsDestination {
     const val TextCorrection = "text_correction"
     const val Toolbar = "toolbar"
     const val GestureTyping = "gesture_typing"
-    const val DataGathering = "data_gathering" // remove when data gathering phase is done (end of 2026 latest)
-    const val DataReview = "data_review" // remove when data gathering phase is done (end of 2026 latest)
     const val Advanced = "advanced"
     const val Debug = "debug"
     const val Colors = "colors/"

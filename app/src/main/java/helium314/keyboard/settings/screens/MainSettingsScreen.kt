@@ -33,7 +33,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import helium314.keyboard.design.Tokens
 import helium314.keyboard.latin.R
-import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.latin.utils.NextScreenIcon
 import helium314.keyboard.latin.utils.Theme
 import helium314.keyboard.latin.utils.previewDark
@@ -46,8 +45,6 @@ import helium314.keyboard.settings.TabBar
 import helium314.keyboard.settings.initPreview
 import helium314.keyboard.settings.preferences.Preference
 import helium314.keyboard.settings.preferences.PreferenceCard
-import helium314.keyboard.settings.screens.gesturedata.END_DATE_EPOCH_MILLIS
-import helium314.keyboard.settings.screens.gesturedata.TWO_WEEKS_IN_MILLIS
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -109,9 +106,6 @@ private fun MoreScreen(onClickBack: () -> Unit) {
             PreferenceCard {
                 ScreenLink(R.string.dictionary_settings_category, R.drawable.ic_dictionary, SettingsDestination.Dictionaries)
                 ScreenLink(R.string.settings_screen_secondary_layouts, R.drawable.ic_settings_layout, SettingsDestination.Layouts)
-                // we don't even show the menu if data gathering phase ended more than 2 weeks ago
-                if (JniUtils.sHaveGestureLib && System.currentTimeMillis() < END_DATE_EPOCH_MILLIS + TWO_WEEKS_IN_MILLIS)
-                    ScreenLink(R.string.gesture_data_screen, R.drawable.ic_settings_gesture, SettingsDestination.DataGathering)
             }
             PreferenceCard {
                 ScreenLink(R.string.settings_screen_advanced, R.drawable.ic_settings_advanced, SettingsDestination.Advanced)

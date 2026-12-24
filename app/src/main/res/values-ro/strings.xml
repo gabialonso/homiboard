@@ -463,7 +463,6 @@
     <string name="folded">Pliat</string>
     <string name="emoji_search_title">Căutare emoji</string>
     <string name="search_field_placeholder">Căutare</string>
-    <string name="ask_later">Întreabă mai târziu</string>
     <string name="spell_check_suggestions">Afișare sugestii corectare ortografică</string>
     <string name="spell_check_suggestions_summary">Afișare sugestii la selectarea unui cuvânt subliniat cu roșu. Necesită setarea aplicației drept corector ortografic implicit.</string>
     <string name="inline_emoji_search">Căutare emoji în text</string>
@@ -476,5 +475,4 @@
     <string name="layout_dpad" tools:keep="@string/layout_dpad">Tastatură în cruce</string>
     <string name="accent_shifted_icon">Accentuare tastă majuscule</string>
     <string name="space_swipe_toggle_dpad_entry">Activează tastatură în cruce</string>
-    <string name="gesture_data_screen">Colectare date despre gesturi</string>
 </resources>

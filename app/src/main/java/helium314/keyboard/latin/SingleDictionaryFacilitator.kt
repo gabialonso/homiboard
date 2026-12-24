@@ -17,10 +17,8 @@ import helium314.keyboard.latin.suggestions.SuggestionResults
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
-/** Simple DictionaryFacilitator for a single Dictionary. Has some optional special purpose functionality. */
+/** Simple DictionaryFacilitator for a single Dictionary. */
 class SingleDictionaryFacilitator(private val dict: Dictionary) : DictionaryFacilitator {
-    var suggestionLogger: SuggestionLogger? = null
-
     /**
      * Returns combined suggestions that match any of the given words, with scores that reflect the matches against all words.
      * The combined score is calculated as the average absolute (above [Int.MIN_VALUE]) score,
@@ -61,7 +59,6 @@ class SingleDictionaryFacilitator(private val dict: Dictionary) : DictionaryFaci
             floatArrayOf(Dictionary.NOT_A_WEIGHT_OF_LANG_MODEL_VS_SPATIAL_MODEL)
         )?.filter { !SupportedEmojis.isUnsupported(it.word) }
             ?.let { suggestionResults.addAll(it) }
-        suggestionLogger?.onNewSuggestions(suggestionResults, composedData, ngramContext, keyboard, inputStyle)
 
         return suggestionResults
     }
@@ -124,12 +121,4 @@ class SingleDictionaryFacilitator(private val dict: Dictionary) : DictionaryFaci
     override fun localesAndConfidences(): String? = null
 
     override fun getDictionaryStats(context: Context): List<DictionaryStats> = emptyList()
-
-    companion object {
-        interface SuggestionLogger {
-            /** provides input data and suggestions returned by the library */
-            fun onNewSuggestions(suggestions: SuggestionResults, composedData: ComposedData,
-                                 ngramContext: NgramContext, keyboard: Keyboard, inputStyle: InputStyle)
-        }
-    }
 }
