@@ -140,6 +140,9 @@ class GlassColors private constructor(
         setColor(view.background, color)
     }
 
+    /** A pill for the short messages shown on top of the keyboard. */
+    fun createMessageBackground(): Drawable = createPopup(POPUP_KEYS_BACKGROUND, Float.MAX_VALUE)
+
     /** Dense glass, because it is on top of keys. */
     private fun createPopup(color: ColorType, radius: Float): GlassKeyDrawable {
         val rim = createRim(radius, density)

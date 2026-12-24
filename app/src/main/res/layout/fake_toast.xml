@@ -10,9 +10,5 @@
     android:layout_marginHorizontal="16dp"
     android:paddingHorizontal="16dp"
     android:paddingVertical="8dp"
-    android:drawablePadding="12dp"
-    android:drawableStart="@mipmap/ic_launcher_round"
-    android:background="@drawable/toast_background"
-    android:textColor="@android:color/white"
     android:textAppearance="?android:textAppearanceMedium"
     android:visibility="gone" />

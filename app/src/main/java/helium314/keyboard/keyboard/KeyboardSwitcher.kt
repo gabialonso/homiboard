@@ -32,6 +32,9 @@ import helium314.keyboard.keyboard.internal.KeyboardState
 import helium314.keyboard.keyboard.internal.LayoutDirective
 import helium314.keyboard.keyboard.internal.ShiftMode
 import helium314.keyboard.keyboard.internal.keyboard_parser.loadEmojiDefaultVersionsAndPopupSpecs
+import helium314.keyboard.design.Tokens
+import helium314.keyboard.latin.common.GlassColors
+import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.CapsMode
 import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.R
@@ -402,11 +405,10 @@ class KeyboardSwitcher private constructor() {
         val fakeToast = inputView?.fakeToast?.root ?: return
         if (fakeToast.isVisible) return
 
-        val appIcon = fakeToast.compoundDrawables[0]
-        if (appIcon != null) {
-            val bound = fakeToast.lineHeight
-            appIcon.setBounds(0, 0, bound, bound)
-            fakeToast.setCompoundDrawables(appIcon, null, null, null)
+        (Settings.getValues().mColors as? GlassColors)?.let {
+            fakeToast.background = it.createMessageBackground()
+            fakeToast.elevation = Tokens.EFFECT_ELEVATION_POPUP_DP * fakeToast.resources.displayMetrics.density
+            fakeToast.setTextColor(it.get(ColorType.KEY_TEXT))
         }
         fakeToast.text = text
         fakeToast.isGone = false

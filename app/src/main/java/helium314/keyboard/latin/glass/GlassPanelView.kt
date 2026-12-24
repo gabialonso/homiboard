@@ -4,6 +4,7 @@ package helium314.keyboard.latin.glass
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Outline
+import android.graphics.Paint
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.View
@@ -26,6 +27,7 @@ class GlassPanelView(context: Context, attrs: AttributeSet?) : View(context, att
     private val radius get() = if (isFloating()) Tokens.SHAPE_RADIUS_PANEL_DP * density else 0f
     private val sheet = GradientDrawable()
     private var rim: GlassRim? = null
+    private var grain: Paint? = null // only on the glass, the solid fallback stays flat
     private var blurWindow: BlurWindow? = null
     private var applied: Triple<Boolean, Boolean, Float>? = null // night, blur, radius
 
@@ -64,6 +66,8 @@ class GlassPanelView(context: Context, attrs: AttributeSet?) : View(context, att
     private fun setMaterial(colors: GlassColors, blur: Boolean) {
         sheet.setColor(if (blur) colors.panelTint else colors.panelColor)
         rim = colors.createRim(radius, density)
+        grain = if (!blur) null else GlassGrain.paint(
+            if (colors.isNight) Tokens.EFFECT_GLASS_GRAIN_ALPHA_DARK else Tokens.EFFECT_GLASS_GRAIN_ALPHA_LIGHT)
         invalidate()
     }
 
@@ -76,6 +80,7 @@ class GlassPanelView(context: Context, attrs: AttributeSet?) : View(context, att
     }
 
     override fun onDraw(canvas: Canvas) {
+        grain?.let { canvas.drawPaint(it) }
         rim?.draw(canvas, width, height)
     }
 

@@ -32,6 +32,7 @@ import helium314.keyboard.latin.suggestions.SuggestedWords
 import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.common.GlassColors
 import helium314.keyboard.latin.glass.BlurWindow
+import helium314.keyboard.latin.glass.GlassGrain
 import helium314.keyboard.latin.glass.GlassKeyDrawable
 import helium314.keyboard.latin.glass.GlassRim
 import helium314.keyboard.latin.settings.Settings
@@ -291,6 +292,21 @@ class GlassThemeTest {
         }
     }
 
+    @Test fun messagesLookLikeTheOtherPopups() {
+        showKeyboard()
+        KeyboardSwitcher.getInstance().showToast("copied", true)
+        val colors = Settings.getValues().mColors as GlassColors
+        val toast = KeyboardSwitcher.getInstance().visibleToast()
+        assertTrue(toast.background is GlassKeyDrawable, "${toast.background}")
+        assertEquals(colors.get(ColorType.KEY_TEXT), toast.currentTextColor)
+        assertTrue(toast.compoundDrawables.all { it == null }, "no app icon")
+    }
+
+    private fun KeyboardSwitcher.visibleToast(): TextView {
+        val root = (mainKeyboardView!!.rootView as ViewGroup)
+        return root.findViewById<TextView>(R.id.fakeToast).also { assertTrue(it.isVisible) }
+    }
+
     @Test fun blurWindowIsShownBehindPanel() {
         val panel = showKeyboard()
         val blurWindow = BlurWindow(panel, 28f, 40)
@@ -358,10 +374,26 @@ class GlassThemeTest {
         assertEquals(0, light.last())
     }
 
+    // texture for the blurred panel: it must show, without changing the color or repeating as a flat tint
+    @Test fun grainAddsTextureAndKeepsTheColor() {
+        val bitmap = Bitmap.createBitmap(200, 200, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawColor(Color.GRAY)
+        canvas.drawPaint(GlassGrain.paint(0.04f))
+        val levels = (0 until 200).flatMap { x -> (0 until 200).map { y -> Color.red(bitmap.getPixel(x, y)) } }
+        val gray = Color.red(Color.GRAY)
+        assertTrue(levels.distinct().size > 5, "no texture: ${levels.distinct()}")
+        assertTrue(levels.all { kotlin.math.abs(it - gray) <= 12 }, "too strong: ${levels.min()}..${levels.max()}")
+        assertEquals(gray.toDouble(), levels.average(), 1.0)
+    }
+
     @Test fun textIsReadableOnAnyApp() {
         for (night in listOf(true, false)) for (app in listOf(Color.BLACK, Color.WHITE)) {
             val colors = GlassColors.create(latinIME, night)
-            val panel = ColorUtils.compositeColors(colors.panelTint, app)
+            // the strongest grain dot which lowers the contrast
+            val grain = if (night) Tokens.EFFECT_GLASS_GRAIN_ALPHA_DARK else Tokens.EFFECT_GLASS_GRAIN_ALPHA_LIGHT
+            val dot = ColorUtils.setAlphaComponent(if (night) Color.WHITE else Color.BLACK, (grain * 255).toInt())
+            val panel = ColorUtils.compositeColors(dot, ColorUtils.compositeColors(colors.panelTint, app))
             for (type in listOf(ColorType.KEY_BACKGROUND, ColorType.FUNCTIONAL_KEY_BACKGROUND, ColorType.STRIP_BACKGROUND)) {
                 val background = ColorUtils.compositeColors(colors.get(type), panel)
                 val contrast = ColorUtils.calculateContrast(colors.get(ColorType.KEY_TEXT), background)
