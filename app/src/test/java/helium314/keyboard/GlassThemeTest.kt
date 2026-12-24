@@ -125,9 +125,21 @@ class GlassThemeTest {
     @Test fun actionKeyIsReadable() {
         for (night in listOf(true, false)) {
             val colors = GlassColors.create(latinIME, KeyboardTheme.STYLE_ROUNDED, true, night)
-            val contrast = ColorUtils.calculateContrast(colors.get(ColorType.ACTION_KEY_ICON), colors.get(ColorType.ACTION_KEY_BACKGROUND))
-            assertTrue(contrast >= 4.5, "contrast $contrast, night: $night")
+            assertEquals(if (night) Tokens.COLOR_ACCENT_DARK else Tokens.COLOR_ACCENT_LIGHT, colors.get(ColorType.ACTION_KEY_BACKGROUND))
+            assertEquals(Color.WHITE, colors.get(ColorType.ACTION_KEY_ICON))
+            // icons and large text need less contrast than other text
+            val contrast = ColorUtils.calculateContrast(Color.WHITE, colors.get(ColorType.ACTION_KEY_BACKGROUND))
+            assertTrue(contrast >= 3, "contrast $contrast, night: $night")
         }
+    }
+
+    @Test fun edgeLightFadesTowardsTheInside() {
+        val bitmap = Bitmap.createBitmap(100, 100, Bitmap.Config.ARGB_8888)
+        GlassRim(20f, 8f, FloatArray(12) { 1f }).draw(Canvas(bitmap), 100, 100)
+        val light = listOf(2, 4, 6, 9).map { Color.alpha(bitmap.getPixel(50, it)) }
+        assertEquals(light.sortedDescending(), light)
+        assertEquals(4, light.distinct().size, "$light")
+        assertEquals(0, light.last())
     }
 
     @Test fun textIsReadableOnAnyApp() {

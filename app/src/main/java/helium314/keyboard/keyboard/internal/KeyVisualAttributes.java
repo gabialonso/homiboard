@@ -88,8 +88,9 @@ public final class KeyVisualAttributes {
 
     private KeyVisualAttributes(@NonNull final TypedArray keyAttr) {
         if (keyAttr.hasValue(R.styleable.Keyboard_Key_keyTypeface)) {
-            mTypeface = Typeface.defaultFromStyle(
-                    keyAttr.getInt(R.styleable.Keyboard_Key_keyTypeface, Typeface.NORMAL));
+            // normal is too thin on glass
+            final boolean bold = keyAttr.getInt(R.styleable.Keyboard_Key_keyTypeface, Typeface.NORMAL) == Typeface.BOLD;
+            mTypeface = Typeface.create(Typeface.DEFAULT, bold ? 700 : 500, false);
         } else {
             mTypeface = null;
         }

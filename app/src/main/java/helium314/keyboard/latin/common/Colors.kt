@@ -629,7 +629,7 @@ private fun activatedStateList(activated: Int, normal: Int): ColorStateList {
 
 /** Translucent keys for use on top of [helium314.keyboard.latin.glass.GlassPanelView], which provides the background */
 class GlassColors private constructor(
-    private val base: AllColors, private val accent: Int, private val density: Float, val isNight: Boolean
+    private val base: AllColors, private val density: Float, val isNight: Boolean
 ) : Colors by base {
     /** opaque color of the panel, for when the glass is not available */
     val panelColor = getPanelColor(isNight)
@@ -640,8 +640,6 @@ class GlassColors private constructor(
 
     /** light caught by the edge of the panel and the keys */
     fun createRim(radius: Float, density: Float) = GlassRim.create(radius, density, isNight)
-
-    override fun haveColorsChanged(context: Context) = accent != getAccent(context, isNight)
 
     override fun setColor(drawable: Drawable, color: ColorType) {
         when (color) {
@@ -720,14 +718,13 @@ class GlassColors private constructor(
 
     companion object {
         fun create(context: Context, themeStyle: String, hasKeyBorders: Boolean, isNight: Boolean): GlassColors {
-            val accent = getAccent(context, isNight)
+            val accent = if (isNight) Tokens.COLOR_ACCENT_DARK else Tokens.COLOR_ACCENT_LIGHT
             val text = if (isNight) Tokens.COLOR_TEXT_DARK else Tokens.COLOR_TEXT_LIGHT
             val hint = withAlpha(text, Tokens.COLOR_HINT_ALPHA)
             val key = withAlpha(Color.WHITE,
                 if (isNight) Tokens.EFFECT_GLASS_KEY_ALPHA_BOTTOM_DARK else Tokens.EFFECT_GLASS_KEY_ALPHA_BOTTOM_LIGHT)
             // these are shown in separate windows or on top of keys, so there is no glass behind them
             val popup = if (isNight) Tokens.COLOR_CARD_DARK else Tokens.COLOR_CARD_LIGHT
-            val onAccent = listOf(Color.BLACK, Color.WHITE).maxBy { ColorUtils.calculateContrast(it, accent) }
             val colors = EnumMap<ColorType, Int>(ColorType::class.java)
             ColorType.entries.forEach {
                 colors[it] = when (it) {
@@ -736,7 +733,7 @@ class GlassColors private constructor(
                     TOOL_BAR_EXPAND_KEY_BACKGROUND -> Color.TRANSPARENT
                     ACTION_KEY_BACKGROUND, ACTION_KEY_POPUP_KEYS_BACKGROUND, GESTURE_TRAIL, EMOJI_CATEGORY_SELECTED,
                         CLIPBOARD_PIN, TOOL_BAR_KEY_ENABLED_BACKGROUND -> accent
-                    ACTION_KEY_ICON -> onAccent
+                    ACTION_KEY_ICON -> Color.WHITE
                     KEY_PREVIEW_BACKGROUND, POPUP_KEYS_BACKGROUND, MORE_SUGGESTIONS_BACKGROUND, GESTURE_PREVIEW,
                         MORE_SUGGESTIONS_WORD_BACKGROUND, AUTOFILL_BACKGROUND_CHIP -> popup
                     KEY_HINT_TEXT, SPACE_BAR_TEXT, MORE_SUGGESTIONS_HINT -> hint
@@ -746,7 +743,7 @@ class GlassColors private constructor(
                     else -> text
                 }
             }
-            return GlassColors(AllColors(colors, themeStyle, hasKeyBorders, null), accent,
+            return GlassColors(AllColors(colors, themeStyle, hasKeyBorders, null),
                 context.resources.displayMetrics.density, isNight)
         }
 
@@ -755,10 +752,6 @@ class GlassColors private constructor(
         private fun pressedOverlay(isNight: Boolean) = if (isNight) Tokens.COLOR_PRESSED_DARK else Tokens.COLOR_PRESSED_LIGHT
 
         private fun withAlpha(color: Int, alpha: Float) = ColorUtils.setAlphaComponent(color, (alpha * 255).toInt())
-
-        private fun getAccent(context: Context, isNight: Boolean) = ContextCompat.getColor(
-            context, if (isNight) android.R.color.system_accent1_200 else android.R.color.system_accent1_600
-        )
     }
 }
 

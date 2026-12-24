@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -16,6 +17,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
@@ -52,11 +55,15 @@ fun MainSettingsScreen(onClickBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val backdrop = rememberGraphicsLayer()
     val margin = Tokens.SPACE_TAB_BAR_MARGIN_DP.dp
+    val fadeHeight = Tokens.SIZE_TAB_BAR_HEIGHT_DP.dp + margin * 2
+    val page = MaterialTheme.colorScheme.background
     Box {
         CompositionLocalProvider(LocalTabBarSpace provides Tokens.SIZE_TAB_BAR_HEIGHT_DP.dp + margin) {
             HorizontalPager(pagerState, Modifier.drawWithContent {
                 backdrop.record { this@drawWithContent.drawContent() }
                 drawLayer(backdrop)
+                // content fades out below the tab bar
+                drawRect(Brush.verticalGradient(listOf(Color.Transparent, page), startY = size.height - fadeHeight.toPx()))
             }) { tabs[it].screen() }
         }
         TabBar(
