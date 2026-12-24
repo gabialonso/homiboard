@@ -2,15 +2,23 @@
 
 A light, offline Android keyboard with a soft glass look.
 
-> In development. There are no downloads yet.
+> Beta. APKs are on the [releases page](https://github.com/gabialonso/homiboard/releases).
 
-## Goals
+## Features
 
 - Glass panel: system blur with a tint and soft light along the edges. Solid color when the system turns blur off.
 - Spanish and English at the same time, with autocorrection and on-device learning.
+- Toolbar, clipboard history, emojis, one-handed, floating and split modes.
+- No Internet permission and no launcher icon.
+
+## Planned
+
 - Glide typing with an open engine, no proprietary libraries.
-- Dictation with the system's speech recognizer.
-- No Internet permission, no launcher icon and no background services.
+- Dictation with the system's speech recognizer. Today the microphone key switches to the voice input of another keyboard.
+
+## Install
+
+Android 13 or newer on a 64-bit ARM device. Download the APK from the releases page, install it, and enable Homiboard under the system's keyboard settings. The `.sha256` file next to it lets you check the download.
 
 ## Build
 
@@ -19,6 +27,8 @@ Requires JDK 21, Android SDK 37 and NDK 28.0.13004108.
 ```
 ./gradlew :app:assembleDebugNoMinify
 ```
+
+Publishing a version is described in [docs/releasing.md](docs/releasing.md).
 
 ## Design
 

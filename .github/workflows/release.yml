@@ -1,0 +1,60 @@
+name: Release
+
+# A tag like v0.1.0-beta1 publishes a release. A manual run only builds the signed APK.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Read the version
+        run: |
+          version=$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match versionName $version"; exit 1
+          fi
+      - name: Install the NDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.0.13004108" > /dev/null
+      - name: Test
+        run: ./gradlew :app:testRunTestsUnitTest
+      - name: Build the signed APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          HOMIBOARD_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          [ -n "$KEYSTORE_BASE64" ] || { echo "::error::The signing secrets are missing, see docs/releasing.md"; exit 1; }
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          HOMIBOARD_KEYSTORE="$RUNNER_TEMP/release.jks" ./gradlew :app:assembleRelease --no-configuration-cache
+          rm "$RUNNER_TEMP/release.jks"
+      - name: Verify the signature and write the checksum
+        run: |
+          cd app/build/outputs/apk/release
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "Homiboard_$VERSION-release.apk"
+          sha256sum "Homiboard_$VERSION-release.apk" | tee "Homiboard_$VERSION-release.apk.sha256"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Homiboard_${{ env.VERSION }}
+          path: app/build/outputs/apk/release/Homiboard_*
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v title="## $VERSION" '/^## / { found = $0 == title; next } found' CHANGELOG.md > notes.md
+          [ -s notes.md ] || { echo "::error::CHANGELOG.md has no section for $VERSION"; exit 1; }
+          case "$VERSION" in *-*) pre=--prerelease ;; *) pre= ;; esac
+          gh release create "$GITHUB_REF_NAME" app/build/outputs/apk/release/Homiboard_* \
+            --title "Homiboard $VERSION" --notes-file notes.md --verify-tag $pre

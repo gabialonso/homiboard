@@ -14,8 +14,8 @@ android {
         applicationId = "io.github.gabialonso.homiboard"
         minSdk = 33
         targetSdk = 37
-        versionCode = 4302
-        versionName = "0.1.0"
+        versionCode = 4303
+        versionName = "0.1.0-beta1"
         ndk {
             abiFilters.clear()
             abiFilters.add("arm64-v8a")
@@ -23,8 +23,18 @@ android {
         proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }
 
+    // the release key is never in the repository: the build gets it from the environment, see docs/releasing.md
+    val keystore = System.getenv("HOMIBOARD_KEYSTORE")
+    if (keystore != null) signingConfigs.create("release") {
+        storeFile = file(keystore)
+        storePassword = System.getenv("HOMIBOARD_KEYSTORE_PASSWORD")
+        keyAlias = "homiboard"
+        keyPassword = storePassword
+    }
+
     buildTypes {
         release {
+            if (keystore != null) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = false
             isDebuggable = false
