@@ -5,6 +5,7 @@
  */
 package helium314.keyboard.latin.suggestions
 
+import java.text.Normalizer
 import android.text.TextUtils
 import com.android.inputmethod.latin.utils.BinaryDictionaryUtils
 import helium314.keyboard.compat.CompatBreakIterator
@@ -245,6 +246,8 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
                 // mFirstSuggestionExceedsConfidenceThreshold is always set to false, so currently this branch is useless
                 return true to true
             }
+            if (onlyAddsSpacesOrAccents(consideredWord, firstSuggestion, typedWordInfo, suggestionResults))
+                return true to true
             if (!AutoCorrectionUtils.suggestionExceedsThreshold(firstSuggestion, consideredWord, mAutoCorrectionThreshold)) {
                 // Score is too low for autocorrect
                 // todo: maybe also do something here depending on ngram context?
@@ -481,6 +484,22 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
          * @param info the suggestion info
          * @return whether it's fine to auto-correct to this.
          */
+        /** Whether [first] has the typed letters and only adds what is easily skipped when typing fast: spaces or accents. */
+        private fun onlyAddsSpacesOrAccents(typed: String, first: SuggestedWordInfo, typedInfo: SuggestedWordInfo?,
+                                            candidates: Collection<SuggestedWordInfo>): Boolean =
+            if (typedInfo == null) // not a word, so separating it needs no confidence threshold, unless it may be a single word
+                ' ' in first.word && first.score > 0
+                    && candidates.none { ' ' !in it.word && it.score > 0 && !it.isEmoji }
+                    && first.word.replace(" ", "").withoutAccents().equals(typed.withoutAccents(), true)
+            else // both are words, take the one with accents if it's the more likely one
+                typed == typed.withoutAccents() && !first.word.equals(typed, true)
+                    && first.word.withoutAccents().equals(typed, true)
+                    && first.score > typedInfo.score && first.sourceDict.mLocale == typedInfo.sourceDict.mLocale
+
+        // acute accent and diaeresis need a long press, unlike ñ which has its own key
+        private fun String.withoutAccents() = Normalizer.normalize(
+            Normalizer.normalize(this, Normalizer.Form.NFD).replace("\u0301", "").replace("\u0308", ""), Normalizer.Form.NFC)
+
         private fun isAllowedByAutoCorrectionWithSpaceFilter(info: SuggestedWordInfo): Boolean {
             val locale = info.sourceDict.mLocale ?: return true
             val maximumLengthForThisLanguage = sLanguageToMaximumAutoCorrectionWithSpaceLength[locale.language]

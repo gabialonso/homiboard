@@ -593,6 +593,53 @@ class SuggestTest {
         assertEquals(listOf("bur", "BUR", "BUT", "BIT", "BUY", "😢", "BUTTER"), result4.suggestedWordInfoList.map { it.word })
     }
 
+    @Test fun `words typed stuck together are separated even with a low score`() {
+        val spanish = Locale("es")
+        listOf("avecesvoy" to "a veces voy", "yaestoy" to "ya estoy", "buendia" to "buen día").forEach { (typed, split) ->
+            val result = shouldBeAutoCorrected(typed, listOf(suggestion(split, 40000, spanish)), null, null, spanish, confidenceModest)
+            assert(result.last()) { "$typed should become $split" }
+        }
+    }
+
+    @Test fun `no separating if the letters are not the typed ones or the score is negative`() {
+        val spanish = Locale("es")
+        listOf(Triple("nesecito", "mes éxito", 40000), Triple("holabque", "volaba un", 40000), Triple("yaestoy", "ya estoy", -1),
+            Triple("manana", "ma ñana", 40000)
+        ).forEach { (typed, split, score) ->
+            val result = shouldBeAutoCorrected(typed, listOf(suggestion(split, score, spanish)), null, null, spanish, confidenceModest)
+            assert(!result.last()) { "$typed should not become $split" }
+        }
+    }
+
+    @Test fun `no separating if a single word is also a candidate`() {
+        val spanish = Locale("es")
+        val result = shouldBeAutoCorrected("laburo",
+            listOf(suggestion("la buró", 169928, spanish), suggestion("labró", 110841, spanish)), null, null, spanish, confidenceModest)
+        assert(!result.last())
+    }
+
+    @Test fun `missing accent is added if the accented word is more likely than the typed one`() {
+        val spanish = Locale("es")
+        val result = shouldBeAutoCorrected("numero",
+            listOf(suggestion("número", 1834744, spanish), suggestion("numero", 1719345, spanish)), null, null, spanish, confidenceModest)
+        assert(result.last())
+    }
+
+    @Test fun `no accent change if the typed word is more likely, already has accents or only misses ñ`() {
+        val spanish = Locale("es")
+        listOf(
+            Triple("esta", "está" to 1834305, 1862976),
+            Triple("si", "sí" to 1209060, 1253345),
+            Triple("está", "ésta" to 1900000, 1834305),
+            Triple("ano", "año" to 1900000, 1500000),
+        ).forEach { (typed, other, typedScore) ->
+            val result = shouldBeAutoCorrected(typed,
+                listOf(suggestion(other.first, other.second, spanish), suggestion(typed, typedScore, spanish))
+                    .sortedByDescending { it.score }, null, null, spanish, confidenceModest)
+            assert(!result.last()) { "$typed should not become ${other.first}" }
+        }
+    }
+
     private fun getSuggestedWords(gesture: Boolean, typedWord: String, capsMode: CapsMode): SuggestedWords {
         val wc = WordComposer()
         if (gesture) wc.setBatchInputPointers(InputPointers(1))
