@@ -22,11 +22,12 @@ import helium314.keyboard.latin.utils.Log
  */
 class GlassPanelView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     private val density = resources.displayMetrics.density
-    private val radius = Tokens.SHAPE_RADIUS_PANEL_DP * density
+    // apps do not draw behind rounded corners of a docked keyboard, which would leave black wedges there
+    private val radius get() = if (isFloating()) Tokens.SHAPE_RADIUS_PANEL_DP * density else 0f
     private val sheet = GradientDrawable()
     private var rim: GlassRim? = null
     private var blurWindow: BlurWindow? = null
-    private var applied: Pair<Boolean, Boolean>? = null // night, blur
+    private var applied: Triple<Boolean, Boolean, Float>? = null // night, blur, radius
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -34,7 +35,7 @@ class GlassPanelView(context: Context, attrs: AttributeSet?) : View(context, att
         clipToOutline = true
         outlineProvider = object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) =
-                outline.setRoundRect(0, 0, view.width, view.height + hiddenHeight(), radius)
+                outline.setRoundRect(0, 0, view.width, view.height, radius)
         }
     }
 
@@ -50,7 +51,7 @@ class GlassPanelView(context: Context, attrs: AttributeSet?) : View(context, att
         if (!isAttachedToWindow) return
         // the system disables blur for saving power, on user request, and when the device is too hot
         val blur = BlurWindow.isAvailable(this)
-        val material = colors.isNight to blur
+        val material = Triple(colors.isNight, blur, radius)
         if (applied == material) return
 
         clear()
@@ -75,7 +76,7 @@ class GlassPanelView(context: Context, attrs: AttributeSet?) : View(context, att
     }
 
     override fun onDraw(canvas: Canvas) {
-        rim?.draw(canvas, width, height + hiddenHeight())
+        rim?.draw(canvas, width, height)
     }
 
     override fun onAttachedToWindow() {
@@ -95,16 +96,13 @@ class GlassPanelView(context: Context, attrs: AttributeSet?) : View(context, att
         super.onDetachedFromWindow()
     }
 
-    // The bottom corners are only visible when floating. Otherwise they are moved out of the view.
-    private fun hiddenHeight() = if (isFloating()) 0 else radius.toInt()
-
     private fun isFloating() = Settings.getValues()?.mIsFloatingKeyboard == true
 
     /** The blur is only decoration, so if the system refuses it we use an opaque panel instead of crashing. */
     private fun updateBlurWindow(getWindow: () -> BlurWindow? = { blurWindow }) {
         try {
             blurWindow = getWindow()
-            blurWindow?.update(hiddenHeight())
+            blurWindow?.update()
         } catch (e: RuntimeException) {
             Log.w(TAG, "blur failed, using an opaque panel", e)
             blurWindow?.dismiss()

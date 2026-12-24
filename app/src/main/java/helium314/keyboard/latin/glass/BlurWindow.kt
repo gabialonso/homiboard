@@ -34,12 +34,11 @@ class BlurWindow(private val panel: View, radius: Float, blurRadius: Int) {
         }
     }
 
-    /** Moves the blur to where the panel is, extended by [extraHeight] at the bottom. */
-    fun update(extraHeight: Int) {
+    /** Moves the blur to where the panel is. */
+    fun update() {
         if (panel.width == 0 || panel.height == 0) return
         val position = IntArray(2).also { panel.getLocationOnScreen(it) }
-        val height = panel.height + extraHeight
-        val newBounds = Rect(position[0], position[1], position[0] + panel.width, position[1] + height)
+        val newBounds = Rect(position[0], position[1], position[0] + panel.width, position[1] + panel.height)
         if (newBounds != bounds) {
             bounds.set(newBounds)
             window.attributes = window.attributes.apply {

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard
 
+import android.graphics.Outline
 import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -77,6 +78,14 @@ class GlassThemeTest {
         assertOpaque(panel)
     }
 
+    // apps do not draw behind rounded corners of a docked keyboard, which leaves black wedges there
+    @Test fun onlyTheFloatingPanelHasRoundedCorners() {
+        val radius = { panel: View -> Outline().also { panel.outlineProvider.getOutline(panel, it) }.radius }
+        assertEquals(0f, radius(showKeyboard()), "docked")
+        setFloatingKeyboardEnabled(latinIME, true)
+        assertTrue(radius(showKeyboard()) > 0f, "floating")
+    }
+
     @Test fun themeModeOverridesSystem() {
         for ((mode, isNight) in listOf(KeyboardTheme.MODE_LIGHT to false, KeyboardTheme.MODE_DARK to true)) {
             latinIME.prefs().edit { putString(Settings.PREF_THEME_MODE, mode) }
@@ -144,7 +153,7 @@ class GlassThemeTest {
     @Test fun blurWindowIsShownBehindPanel() {
         val panel = showKeyboard()
         val blurWindow = BlurWindow(panel, 28f, 40)
-        blurWindow.update(0)
+        blurWindow.update()
         assertTrue(ShadowDialog.getLatestDialog().isShowing)
         blurWindow.dismiss()
         assertFalse(ShadowDialog.getLatestDialog().isShowing)
