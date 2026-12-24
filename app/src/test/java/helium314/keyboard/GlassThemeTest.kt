@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard
 
+import android.graphics.drawable.ColorDrawable
+import android.widget.EditText
 import android.graphics.Outline
 import android.app.Activity
 import android.graphics.Bitmap
@@ -84,6 +86,16 @@ class GlassThemeTest {
         assertEquals(0f, radius(showKeyboard()), "docked")
         setFloatingKeyboardEnabled(latinIME, true)
         assertTrue(radius(showKeyboard()) > 0f, "floating")
+    }
+
+    // the framework draws this field in landscape, with its own light background
+    @Test fun fullScreenTextFieldUsesKeyboardColors() {
+        showKeyboard()
+        val colors = Settings.getValues().mColors as GlassColors
+        val view = latinIME.onCreateExtractTextView()
+        assertEquals(colors.panelColor, (view.background as ColorDrawable).color)
+        val field = view.findViewById<EditText>(android.R.id.inputExtractEditText)
+        assertEquals(colors.get(ColorType.KEY_TEXT), field.currentTextColor)
     }
 
     @Test fun themeModeOverridesSystem() {

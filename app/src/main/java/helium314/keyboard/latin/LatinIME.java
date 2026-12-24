@@ -6,6 +6,9 @@
 
 package helium314.keyboard.latin;
 
+import helium314.keyboard.latin.common.GlassColors;
+import helium314.keyboard.latin.common.Colors;
+import android.widget.TextView;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
@@ -1086,6 +1089,17 @@ public class LatinIME extends InputMethodService implements
             return usedHeight > availableHeight * 0.6; // if we have less than 40% available, use fullscreen mode
         }
         return false;
+    }
+
+    /** The field shown above the keyboard in full screen mode comes from the framework, with its own light background. */
+    @Override
+    public View onCreateExtractTextView() {
+        final View view = super.onCreateExtractTextView();
+        final Colors colors = Settings.getValues().mColors;
+        view.setBackgroundColor(colors instanceof GlassColors glass ? glass.getPanelColor() : colors.get(ColorType.MAIN_BACKGROUND));
+        final TextView field = view.findViewById(android.R.id.inputExtractEditText);
+        field.setTextColor(colors.get(ColorType.KEY_TEXT));
+        return view;
     }
 
     @Override
