@@ -110,7 +110,6 @@ class KeyboardSwitcher private constructor() {
         else -> mainKeyboardView
     }
     val keyboardCapsMode get() = keyboard?.mId?.element?.capsMode ?: CapsMode.OFF
-    val localeAndConfidenceInfo: String? get() = latinIME.localeAndConfidenceInfo // used for debug
     val keyboardSwitchState: KeyboardSwitchState get() = when {
         isShowingEmojiPalettes -> KeyboardSwitchState.EMOJI
         isShowingClipboardHistory -> KeyboardSwitchState.CLIPBOARD

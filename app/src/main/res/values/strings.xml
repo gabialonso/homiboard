@@ -1324,4 +1324,5 @@ New dictionary:
     <string name="gesture_data_swipe_o_scope">Tool for visualizing gesture data: &lt;a href=%s&gt;Swipe-O-Scope&lt;/a&gt;</string>
 
     <!-- new strings should go above the section for gesture data gathering -->
+    <string name="crash_reports_found">The keyboard closed unexpectedly. Save the reports?</string>
 </resources>

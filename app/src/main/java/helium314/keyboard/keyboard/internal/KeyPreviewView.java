@@ -73,8 +73,8 @@ public class KeyPreviewView extends TextView {
         // TODO: Override {@link #setBackground(Drawable)} that is supported from API 16 and
         // calculate maximum text width.
         final Drawable background = getBackground();
-        if (background == null) {
-            return;
+        if (background == null || background.getIntrinsicWidth() <= 0) {
+            return; // no width to fit into
         }
         background.getPadding(mBackgroundPadding);
         final int maxWidth = background.getIntrinsicWidth() - mBackgroundPadding.left

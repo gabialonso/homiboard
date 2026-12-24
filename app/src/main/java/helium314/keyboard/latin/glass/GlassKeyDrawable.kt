@@ -7,14 +7,21 @@ import android.graphics.ColorFilter
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.PixelFormat
+import android.graphics.Rect
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import androidx.core.graphics.ColorUtils
 
 /** Background of a key made of glass: a bit lighter at the bottom, with a lit edge. Nothing is drawn if [top] is transparent. */
 class GlassKeyDrawable(
-    private val top: Int, private val bottom: Int, private val pressedOverlay: Int, private val rim: GlassRim
+    private val top: Int, private val bottom: Int, private val pressedOverlay: Int,
+    private val normalRim: GlassRim, private val roundRim: GlassRim
 ) : Drawable() {
+    /** whether the ends are half circles */
+    var isRound = false
+    /** space for the content of the view this is the background of */
+    var padding = 0
+
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val shaders = HashMap<Pair<Int, Boolean>, Shader>()
 
@@ -30,11 +37,17 @@ class GlassKeyDrawable(
             LinearGradient(0f, 0f, 0f, height.toFloat(), ColorUtils.compositeColors(overlay, top),
                 ColorUtils.compositeColors(overlay, bottom), Shader.TileMode.CLAMP)
         }
+        val rim = if (isRound) roundRim else normalRim
         val radius = rim.radiusFor(width, height)
         canvas.translate(bounds.left.toFloat(), bounds.top.toFloat())
         canvas.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), radius, radius, paint)
         if (visible) rim.draw(canvas, width, height)
         canvas.translate(-bounds.left.toFloat(), -bounds.top.toFloat())
+    }
+
+    override fun getPadding(rect: Rect): Boolean {
+        rect.set(padding, padding, padding, padding)
+        return padding != 0
     }
 
     override fun isStateful() = true

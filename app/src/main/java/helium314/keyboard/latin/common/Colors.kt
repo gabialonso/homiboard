@@ -11,7 +11,9 @@ import android.graphics.ColorFilter
 import android.graphics.PorterDuff
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.os.Build
+import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
 import androidx.annotation.ColorInt
@@ -39,6 +41,7 @@ import helium314.keyboard.latin.utils.isBrightColor
 import helium314.keyboard.latin.utils.isDarkColor
 import helium314.keyboard.latin.utils.prefs
 import java.util.EnumMap
+import kotlin.math.max
 import androidx.core.graphics.drawable.toDrawable
 
 interface Colors {
@@ -654,21 +657,62 @@ class GlassColors private constructor(
     }
 
     override fun setBackground(view: View, color: ColorType) {
-        if (color != MAIN_BACKGROUND && color != STRIP_BACKGROUND)
-            return base.setBackground(view, color)
+        when (color) {
+            MAIN_BACKGROUND, STRIP_BACKGROUND -> Unit
+            POPUP_KEYS_BACKGROUND, MORE_SUGGESTIONS_BACKGROUND -> {
+                val gap = Tokens.SPACE_KEY_GAP_DP * density
+                if (view.background !is GlassKeyDrawable)
+                    view.background = createPopup(color, Tokens.SHAPE_RADIUS_KEY_DP * density + gap).apply { padding = gap.toInt() }
+                return
+            }
+            KEY_PREVIEW_BACKGROUND -> {
+                // the view also covers the key, but the key should stay visible
+                if (view.background !is LayerDrawable)
+                    view.background = LayerDrawable(arrayOf(createPopup(color, Tokens.SHAPE_RADIUS_KEY_DP * density))).apply {
+                        val left = view.paddingLeft
+                        val top = view.paddingTop
+                        val bottom = view.paddingBottom
+                        setPadding(left, top, left, bottom)
+                        setLayerInsetBottom(0, max(0, bottom - top))
+                    }
+                return
+            }
+            else -> return base.setBackground(view, color)
+        }
         if (view.background == null)
             view.setBackgroundColor(Color.WHITE)
         setColor(view.background, color)
     }
 
+    /** Dense glass, because it is on top of keys. */
+    private fun createPopup(color: ColorType, radius: Float): GlassKeyDrawable {
+        val rim = createRim(radius, density)
+        return GlassKeyDrawable(get(color), get(color), Color.TRANSPARENT, rim, rim)
+    }
+
+    /** a round piece of glass in the center of a toolbar button */
+    fun createButtonBackground(): Drawable {
+        val key = get(SPACE_BAR_BACKGROUND)
+        val rim = createRim(Float.MAX_VALUE, density)
+        val size = (Tokens.SIZE_VOICE_BUTTON_DP * density).toInt()
+        return LayerDrawable(arrayOf(GlassKeyDrawable(key, key, pressedOverlay(isNight), rim, rim))).apply {
+            setLayerSize(0, size, size)
+            setLayerGravity(0, Gravity.CENTER)
+        }
+    }
+
     // The default drawables consist of several layers, which are visible as such if they are translucent.
     override fun selectAndColorDrawable(attr: TypedArray, color: ColorType): Drawable = when (color) {
-        KEY_BACKGROUND, SPACE_BAR_BACKGROUND, FUNCTIONAL_KEY_BACKGROUND, ACTION_KEY_BACKGROUND -> {
-            val bottom = get(color)
+        KEY_BACKGROUND, SPACE_BAR_BACKGROUND, FUNCTIONAL_KEY_BACKGROUND, ACTION_KEY_BACKGROUND, ACTION_KEY_POPUP_KEYS_BACKGROUND,
+        POPUP_KEYS_BACKGROUND, MORE_SUGGESTIONS_WORD_BACKGROUND -> {
+            // keys in popups are only visible when selected
+            val isInPopup = color == POPUP_KEYS_BACKGROUND || color == MORE_SUGGESTIONS_WORD_BACKGROUND
+            val bottom = if (isInPopup) Color.TRANSPARENT else get(color)
             // the action key has a solid color, the others let the panel through
-            val top = if (color == ACTION_KEY_BACKGROUND || Color.alpha(bottom) == 0) bottom
+            val top = if (color == ACTION_KEY_BACKGROUND || color == ACTION_KEY_POPUP_KEYS_BACKGROUND || Color.alpha(bottom) == 0) bottom
                 else withAlpha(bottom, if (isNight) Tokens.EFFECT_GLASS_KEY_ALPHA_TOP_DARK else Tokens.EFFECT_GLASS_KEY_ALPHA_TOP_LIGHT)
-            GlassKeyDrawable(top, bottom, pressedOverlay(isNight), createRim(Tokens.SHAPE_RADIUS_KEY_DP * density, density))
+            GlassKeyDrawable(top, bottom, pressedOverlay(isNight),
+                createRim(Tokens.SHAPE_RADIUS_KEY_DP * density, density), createRim(Float.MAX_VALUE, density))
         }
         else -> super.selectAndColorDrawable(attr, color)
     }
@@ -681,7 +725,7 @@ class GlassColors private constructor(
             val key = withAlpha(Color.WHITE,
                 if (isNight) Tokens.EFFECT_GLASS_KEY_ALPHA_BOTTOM_DARK else Tokens.EFFECT_GLASS_KEY_ALPHA_BOTTOM_LIGHT)
             // these are shown in separate windows or on top of keys, so there is no glass behind them
-            val popup = if (isNight) Tokens.COLOR_POPUP_DARK else Tokens.COLOR_POPUP_LIGHT
+            val popup = if (isNight) Tokens.COLOR_CARD_DARK else Tokens.COLOR_CARD_LIGHT
             val onAccent = listOf(Color.BLACK, Color.WHITE).maxBy { ColorUtils.calculateContrast(it, accent) }
             val colors = EnumMap<ColorType, Int>(ColorType::class.java)
             ColorType.entries.forEach {

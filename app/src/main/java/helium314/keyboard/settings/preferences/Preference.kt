@@ -2,15 +2,17 @@
 package helium314.keyboard.settings.preferences
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
@@ -22,11 +24,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import helium314.keyboard.design.Tokens
 import helium314.keyboard.latin.R
 import helium314.keyboard.settings.IconOrImage
 import helium314.keyboard.latin.utils.Theme
@@ -39,15 +44,25 @@ fun PreferenceCategory(
     title: String,
     modifier: Modifier = Modifier,
 ) {
-    Column {
-        HorizontalDivider()
-        Text(
-            text = title,
-            modifier = modifier.padding(top = 12.dp, start = 16.dp, end = 8.dp, bottom = 8.dp),
-            color = MaterialTheme.colorScheme.secondary,
-            style = MaterialTheme.typography.titleSmall
-        )
-    }
+    Text(
+        text = title,
+        modifier = modifier.padding(horizontal = (Tokens.SPACE_CARD_MARGIN_DP + Tokens.SPACE_CARD_PADDING_DP).dp, vertical = 8.dp),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.labelLarge
+    )
+}
+
+/** Groups preferences that belong together. */
+@Composable
+fun PreferenceCard(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier
+            .padding(start = Tokens.SPACE_CARD_MARGIN_DP.dp, end = Tokens.SPACE_CARD_MARGIN_DP.dp, bottom = Tokens.SPACE_CARD_MARGIN_DP.dp)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(Tokens.SHAPE_RADIUS_CARD_DP.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer),
+        content = content
+    )
 }
 
 @Composable
@@ -63,15 +78,15 @@ fun Preference(
         modifier = modifier
             .fillMaxWidth()
             .clickable { onClick() }
-            .heightIn(min = 44.dp)
-            .padding(vertical = 10.dp, horizontal = 12.dp),
+            .heightIn(min = Tokens.SPACE_ROW_HEIGHT_DP.dp)
+            .padding(vertical = 12.dp, horizontal = Tokens.SPACE_CARD_PADDING_DP.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null)
-            IconOrImage(icon, name, 32)
+            IconOrImage(icon, name, 24)
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = name, style = MaterialTheme.typography.bodyLarge)
+            Text(text = name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             if (description != null) {
                 CompositionLocalProvider(
                     LocalTextStyle provides MaterialTheme.typography.bodyMedium,

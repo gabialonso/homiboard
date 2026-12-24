@@ -607,11 +607,6 @@ public class LatinIME extends InputMethodService implements
         EmojiSearchActivity.Companion.closeDictionaryFacilitator();
     }
 
-    // used for debug
-    public String getLocaleAndConfidenceInfo() {
-        return mDictionaryFacilitator.localesAndConfidences();
-    }
-
     @Override
     public void onDestroy() {
         mClipboardHistoryManager.onDestroy();

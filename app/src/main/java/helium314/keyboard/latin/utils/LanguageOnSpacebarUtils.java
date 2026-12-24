@@ -26,7 +26,6 @@ public final class LanguageOnSpacebarUtils {
     public static final int FORMAT_TYPE_FULL_LOCALE = 2;
 
     private static List<InputMethodSubtype> sEnabledSubtypes = Collections.emptyList();
-    private static boolean sIsSystemLanguageSameAsInputLanguage;
 
     private LanguageOnSpacebarUtils() {
         // This utility class is not publicly instantiable.
@@ -35,12 +34,11 @@ public final class LanguageOnSpacebarUtils {
     public static int getLanguageOnSpacebarFormatType(@NonNull final RichInputMethodSubtype subtype) {
         if (!Settings.getValues().mSpaceBarText.isEmpty())
             return FORMAT_TYPE_FULL_LOCALE;
+        if (sEnabledSubtypes.size() < 2) {
+            return FORMAT_TYPE_NONE; // there is nothing to choose
+        }
         if (subtype.isNoLanguage()) {
             return FORMAT_TYPE_FULL_LOCALE;
-        }
-        // Only this subtype is enabled and equals to the system locale.
-        if (sEnabledSubtypes.size() < 2 && sIsSystemLanguageSameAsInputLanguage && Settings.getValues().mSecondaryLocales.isEmpty()) {
-            return FORMAT_TYPE_NONE;
         }
         final Locale locale = subtype.getLocale();
         final String keyboardLanguage = locale.getLanguage();
@@ -60,21 +58,5 @@ public final class LanguageOnSpacebarUtils {
 
     public static void setEnabledSubtypes(@NonNull final List<InputMethodSubtype> enabledSubtypes) {
         sEnabledSubtypes = enabledSubtypes;
-    }
-
-    public static void onSubtypeChanged(@NonNull final RichInputMethodSubtype subtype,
-           final boolean implicitlyEnabledSubtype, @NonNull final Locale systemLocale) {
-        final Locale newLocale = subtype.getLocale();
-        if (systemLocale.equals(newLocale)) {
-            sIsSystemLanguageSameAsInputLanguage = true;
-            return;
-        }
-        if (!systemLocale.getLanguage().equals(newLocale.getLanguage())) {
-            sIsSystemLanguageSameAsInputLanguage = false;
-            return;
-        }
-        // If the subtype is enabled explicitly, the language name should be displayed even when
-        // the keyboard language and the system language are equal.
-        sIsSystemLanguageSameAsInputLanguage = implicitlyEnabledSubtype;
     }
 }

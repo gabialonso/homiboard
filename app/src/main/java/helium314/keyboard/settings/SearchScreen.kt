@@ -52,6 +52,7 @@ import helium314.keyboard.latin.R
 import helium314.keyboard.latin.utils.BackButton
 import helium314.keyboard.latin.utils.CloseIcon
 import helium314.keyboard.latin.utils.SearchIcon
+import helium314.keyboard.settings.preferences.PreferenceCard
 import helium314.keyboard.settings.preferences.PreferenceCategory
 
 @Composable
@@ -73,41 +74,34 @@ fun SearchSettingsScreen(
                     Column(
                         Modifier.verticalScroll(rememberScrollState()).then(Modifier.padding(innerPadding))
                     ) {
-                        settings.forEach {
-                            if (it is Int) {
-                                PreferenceCategory(stringResource(it))
-                            } else {
-                                // this only animates appearing prefs
-                                // a solution would be using a list(visible to key)
-                                AnimatedVisibility(visible = it != null) {
-                                    if (it != null)
-                                        SettingsActivity.settingsContainer[it]?.Preference()
+                        settings.groupByHeader().forEach { (header, keys) ->
+                            if (header != null) PreferenceCategory(stringResource(header))
+                            if (keys.any { it != null }) PreferenceCard {
+                                keys.forEach {
+                                    // this only animates appearing prefs
+                                    // a solution would be using a list(visible to key)
+                                    AnimatedVisibility(visible = it != null) {
+                                        if (it != null)
+                                            SettingsActivity.settingsContainer[it]?.Preference()
+                                    }
                                 }
                             }
                         }
                     }
-                    // lazyColumn has janky scroll for a while (not sure why compose gets smoother after a while)
-                    // maybe related to unnecessary recompositions? but even for just displaying text it's there
-                    // didn't manage to improve things with @Immutable list wrapper and other lazy list hints
-                    // so for now: just use "normal" Column
-                    //  even though it takes up to ~50% longer to load it's much better UX
-                    //  and the missing appear animations could be added
-    //                LazyColumn {
-    //                    items(prefs.filterNotNull(), key = { it }) {
-    //                        Box(Modifier.animateItem()) {
-    //                            if (it is Int)
-    //                                PreferenceCategory(stringResource(it))
-    //                            else
-    //                                SettingsActivity.settingsContainer[it]!!.Preference()
-    //                        }
-    //                    }
-    //                }
+                    // LazyColumn has janky scroll for a while, so just use a "normal" Column
                 }
             }
         },
         filteredItems = { SettingsActivity.settingsContainer.filter(it) },
         itemContent = { it.Preference() }
     )
+}
+
+/** Headers are string resources, everything else belongs to the header above. */
+private fun List<Any?>.groupByHeader(): List<Pair<Int?, List<Any?>>> {
+    val groups = mutableListOf<Pair<Int?, MutableList<Any?>>>(null to mutableListOf())
+    forEach { if (it is Int) groups.add(it to mutableListOf()) else groups.last().second.add(it) }
+    return groups
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -139,7 +133,7 @@ fun <T: Any?> SearchScreen(
                 else onClickBack()
             }
             Surface(
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                color = MaterialTheme.colorScheme.background,
             ) {
                 Column {
                     TopAppBar(
@@ -185,7 +179,7 @@ fun <T: Any?> SearchScreen(
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 8.dp),
                         colors = TextFieldDefaults.colors(
-                            focusedContainerColor = MaterialTheme.colorScheme.surface
+                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer
                         )
                     )
                 }

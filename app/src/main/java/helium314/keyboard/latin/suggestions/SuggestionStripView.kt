@@ -38,6 +38,7 @@ import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.common.Colors
+import helium314.keyboard.latin.common.GlassColors
 import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.define.DebugFlags
 import helium314.keyboard.latin.settings.DebugSettings
@@ -543,7 +544,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         view.setOnLongClickListener(this)
         (view.layoutParams as LinearLayout.LayoutParams).weight = 1f
         colors.setColor(view, ColorType.TOOL_BAR_KEY)
-        colors.setBackground(view, ColorType.STRIP_BACKGROUND)
+        if (view.tag == ToolbarKey.VOICE && colors is GlassColors) view.background = colors.createButtonBackground()
+        else colors.setBackground(view, ColorType.STRIP_BACKGROUND)
     }
 
     companion object {

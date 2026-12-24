@@ -58,7 +58,7 @@ fun ThreeButtonAlertDialog(
         ) {
             Surface(
                 shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surface,
+                color = MaterialTheme.colorScheme.surfaceContainer,
                 contentColor = contentColorFor(MaterialTheme.colorScheme.surface),
             ) {
                 Column(modifier = Modifier.padding(

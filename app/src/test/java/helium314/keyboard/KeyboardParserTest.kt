@@ -21,6 +21,8 @@ import helium314.keyboard.keyboard.internal.keyboard_parser.LocaleKeyboardInfos
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.RichInputMethodSubtype
+import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.settings.SettingsValues
 import helium314.keyboard.latin.utils.LayoutUtilsCustom
 import helium314.keyboard.latin.utils.POPUP_KEYS_LAYOUT
 import helium314.keyboard.latin.utils.SubtypeUtilsAdditional
@@ -446,6 +448,21 @@ f""", // no newline at the end
         assertEquals(-10001, key.toKeyParams(params).mPopupKeys?.first()?.mCode)
     }
 
+    @Test fun defaultLayoutHasNumberRowAndFourSymbolRows() {
+        val editorInfo = EditorInfo()
+        val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.forLanguageTag("es"), "qwerty+", true)
+        val rows = { element: KeyboardElement -> buildKeyboard(editorInfo, subtype, element, Settings.getValues()).second
+            .map { row -> row.filterNot { it.isSpacer }.joinToString("") { it.mLabel.orEmpty() } } }
+        val letters = rows(KeyboardElement.ALPHABET)
+        assertEquals(listOf("1234567890", "qwertyuiop", "asdfghjklñ", "zxcvbnm"), letters.take(4))
+        assertEquals(5, letters.size)
+        val symbols = rows(KeyboardElement.SYMBOLS)
+        assertEquals(4, symbols.size)
+        assertEquals("1234567890", symbols[0])
+        assertTrue(symbols[1].startsWith("@#"), symbols[1])
+        assertEquals(4, rows(KeyboardElement.SYMBOLS_SHIFTED).size)
+    }
+
     @Test fun canLoadKeyboard() {
         val editorInfo = EditorInfo()
         val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, "qwerty", true)
@@ -579,12 +596,15 @@ f""", // no newline at the end
         }
     }
 
-    private fun buildKeyboard(editorInfo: EditorInfo, subtype: InputMethodSubtype, element: KeyboardElement): Pair<Keyboard, List<List<KeyParams>>> {
+    private fun buildKeyboard(editorInfo: EditorInfo, subtype: InputMethodSubtype, element: KeyboardElement,
+                              settings: SettingsValues? = null): Pair<Keyboard, List<List<KeyParams>>> {
         val layoutParams = KeyboardLayoutSet.Params()
         val editorInfoField = KeyboardLayoutSet.Params::class.java.getDeclaredField("editorInfo").apply { isAccessible = true }
         editorInfoField.set(layoutParams, editorInfo)
         val subtypeField = KeyboardLayoutSet.Params::class.java.getDeclaredField("subtype").apply { isAccessible = true }
         subtypeField.set(layoutParams, RichInputMethodSubtype.get(subtype))
+        val settingsField = KeyboardLayoutSet.Params::class.java.getDeclaredField("settingsValues").apply { isAccessible = true }
+        settingsField.set(layoutParams, settings)
         val widthField = KeyboardLayoutSet.Params::class.java.getDeclaredField("keyboardWidth").apply { isAccessible = true }
         widthField.setInt(layoutParams, 500)
         val heightField = KeyboardLayoutSet.Params::class.java.getDeclaredField("keyboardHeight").apply { isAccessible = true }

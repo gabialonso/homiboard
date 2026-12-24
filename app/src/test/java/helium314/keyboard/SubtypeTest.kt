@@ -5,9 +5,11 @@ import helium314.keyboard.keyboard.KeyboardLayoutSet
 import helium314.keyboard.keyboard.internal.KeyboardParams
 import helium314.keyboard.keyboard.internal.keyboard_parser.LocaleKeyboardInfos
 import helium314.keyboard.latin.LatinIME
+import helium314.keyboard.latin.RichInputMethodSubtype
 import helium314.keyboard.latin.common.LocaleUtils.constructLocale
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.SettingsSubtype.Companion.toSettingsSubtype
+import helium314.keyboard.latin.utils.LanguageOnSpacebarUtils
 import helium314.keyboard.latin.utils.LayoutType
 import helium314.keyboard.latin.utils.POPUP_KEYS_LAYOUT
 import helium314.keyboard.latin.utils.SubtypeSettings
@@ -37,6 +39,15 @@ class SubtypeTest {
         params.mId = KeyboardLayoutSet.getFakeKeyboardId(KeyboardElement.ALPHABET)
         params.mPopupKeyOrder.add(POPUP_KEYS_LAYOUT)
         LocaleKeyboardInfos.addLocaleKeyTextsToParams(latinIME, params, LocaleKeyboardInfos.POPUP_KEYS_NORMAL)
+    }
+
+    @Test fun languageIsOnSpaceBarOnlyIfThereIsAChoice() {
+        val subtype = RichInputMethodSubtype.get(SubtypeSettings.getResourceSubtypesForLocale("es".constructLocale()).first())
+        LanguageOnSpacebarUtils.setEnabledSubtypes(listOf(subtype.rawSubtype))
+        assertEquals(LanguageOnSpacebarUtils.FORMAT_TYPE_NONE, LanguageOnSpacebarUtils.getLanguageOnSpacebarFormatType(subtype))
+        val other = SubtypeSettings.getResourceSubtypesForLocale("en-US".constructLocale()).first()
+        LanguageOnSpacebarUtils.setEnabledSubtypes(listOf(subtype.rawSubtype, other))
+        assertEquals(LanguageOnSpacebarUtils.FORMAT_TYPE_LANGUAGE_ONLY, LanguageOnSpacebarUtils.getLanguageOnSpacebarFormatType(subtype))
     }
 
     @Test fun spanishAndEnglishAreUsedTogetherByDefault() {

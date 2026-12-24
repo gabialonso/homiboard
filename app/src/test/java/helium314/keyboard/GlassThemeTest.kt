@@ -99,6 +99,29 @@ class GlassThemeTest {
         assertEquals(0, Color.alpha(key.getPixel(50, 0)))
     }
 
+    @Test fun roundKeysHaveNoCorners() {
+        val corner = { round: Boolean -> Color.alpha(drawKey(Color.WHITE, round).getPixel(12, 12)) }
+        assertEquals(255, corner(false))
+        assertEquals(0, corner(true))
+    }
+
+    @Test fun popupsAreGlassAndReadable() {
+        for (night in listOf(true, false)) {
+            val colors = GlassColors.create(latinIME, KeyboardTheme.STYLE_ROUNDED, true, night)
+            for (type in listOf(ColorType.KEY_PREVIEW_BACKGROUND, ColorType.POPUP_KEYS_BACKGROUND, ColorType.MORE_SUGGESTIONS_BACKGROUND)) {
+                val view = View(latinIME)
+                colors.setBackground(view, type)
+                val bitmap = Bitmap.createBitmap(300, 200, Bitmap.Config.ARGB_8888)
+                view.background.apply { setBounds(0, 0, 300, 200) }.draw(Canvas(bitmap))
+                assertEquals(0, Color.alpha(bitmap.getPixel(0, 0)), "$type has no round corners")
+                assertEquals(colors.get(type), bitmap.getPixel(150, 20), "$type must hide the keys behind it")
+                val selected = ColorUtils.compositeColors(if (night) Tokens.COLOR_PRESSED_DARK else Tokens.COLOR_PRESSED_LIGHT, colors.get(type))
+                val contrast = ColorUtils.calculateContrast(colors.get(ColorType.KEY_TEXT), selected)
+                assertTrue(contrast >= 4.5, "contrast $contrast, night: $night")
+            }
+        }
+    }
+
     @Test fun actionKeyIsReadable() {
         for (night in listOf(true, false)) {
             val colors = GlassColors.create(latinIME, KeyboardTheme.STYLE_ROUNDED, true, night)
@@ -119,10 +142,11 @@ class GlassThemeTest {
         }
     }
 
-    private fun drawKey(color: Int): Bitmap {
-        val rim = GlassRim(20f, 3f, Tokens.EFFECT_GLASS_RIM_ALPHA_DARK)
+    private fun drawKey(color: Int, round: Boolean = false): Bitmap {
+        val rim = { radius: Float -> GlassRim(radius, 3f, Tokens.EFFECT_GLASS_RIM_ALPHA_DARK) }
         val bitmap = Bitmap.createBitmap(100, 150, Bitmap.Config.ARGB_8888)
-        GlassKeyDrawable(color, color, Color.TRANSPARENT, rim).apply { setBounds(0, 0, 100, 150) }.draw(Canvas(bitmap))
+        GlassKeyDrawable(color, color, Color.TRANSPARENT, rim(20f), rim(Float.MAX_VALUE))
+            .apply { isRound = round; setBounds(0, 0, 100, 150) }.draw(Canvas(bitmap))
         return bitmap
     }
 

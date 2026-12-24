@@ -31,6 +31,7 @@ import helium314.keyboard.keyboard.emoji.EmojiPageKeyboardView;
 import helium314.keyboard.keyboard.internal.KeyDrawParams;
 import helium314.keyboard.keyboard.internal.KeyVisualAttributes;
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode;
+import helium314.keyboard.latin.glass.GlassKeyDrawable;
 import helium314.keyboard.latin.R;
 import helium314.keyboard.latin.common.ColorType;
 import helium314.keyboard.latin.common.Colors;
@@ -185,6 +186,9 @@ public class KeyboardView extends View {
 
         mKeyboard = keyboard;
         mKeyScaleForText = (float) Math.sqrt(1 / Settings.getValues().mKeyboardHeightScale);
+        final KeyboardId id = keyboard.mId;
+        if (id.getNumberRowEnabled() && id.getElement().isAlphaOrSymbol() && !id.getElement().isAlphabet())
+            mKeyScaleForText *= 4f / 5; // symbols have 4 higher rows, but the text should not be larger than on the letters
         int scale = Math.min(2 * keyboard.mMostCommonKeyWidth, keyboard.mMostCommonKeyHeight - keyboard.mVerticalGap);
         int scaledKeySize = (int) (scale * mKeyScaleForText);
         mKeyDrawParams.updateParams(scaledKeySize, mKeyVisualAttributes);
@@ -341,6 +345,8 @@ public class KeyboardView extends View {
         if (!key.isSpacer()) {
             final Drawable background = key.selectBackgroundDrawable(
                     mKeyBackground, mFunctionalKeyBackground, mSpacebarBackground, mActionKeyBackground);
+            if (background instanceof GlassKeyDrawable glass)
+                glass.setRound(key.hasActionKeyBackground() || key.getCode() == KeyCode.SYMBOL_ALPHA);
             onDrawKeyBackground(key, canvas, background);
         }
         onDrawKeyTopVisuals(key, canvas, paint, params);
