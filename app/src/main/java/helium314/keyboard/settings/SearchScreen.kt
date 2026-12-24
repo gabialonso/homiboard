@@ -49,6 +49,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
@@ -115,6 +116,9 @@ fun SearchSettingsScreen(
 /** Space at the bottom that is covered by the tab bar, 0 on screens without it. */
 val LocalTabBarSpace = compositionLocalOf { 0.dp }
 
+/** Whether the tab with this screen is the current one, tabs exist even if they are not visible. */
+val LocalTabVisible = compositionLocalOf { { true } }
+
 /** Headers are string resources, everything else belongs to the header above. */
 private fun List<Any?>.groupByHeader(): List<Pair<Int?, List<Any?>>> {
     val groups = mutableListOf<Pair<Int?, MutableList<Any?>>>(null to mutableListOf())
@@ -151,7 +155,12 @@ fun <T: Any?> SearchScreen(
                 showSearch = value
                 if (!value) searchText = TextFieldValue()
             }
-            BackHandler {
+            val isVisible = LocalTabVisible.current
+            LaunchedEffect(isVisible) {
+                snapshotFlow(isVisible).collect { if (!it) setShowSearch(false) }
+            }
+            // tabs have nothing to go back to, and must not handle it for each other
+            BackHandler(enabled = !isTab || showSearch) {
                 if (showSearch || searchText.text.isNotEmpty()) setShowSearch(false)
                 else onClickBack()
             }

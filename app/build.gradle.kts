@@ -48,7 +48,7 @@ android {
             isJniDebuggable = false
         }
         create("debugNoMinify") { // for faster builds in IDE
-            isDebuggable = true
+            isDebuggable = false // debuggable is several times slower, which hides real problems
             isMinifyEnabled = false
             isJniDebuggable = false
             signingConfig = signingConfigs.getByName("debug")

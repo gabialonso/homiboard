@@ -60,7 +60,7 @@ class SettingsTab(@StringRes val title: Int, @DrawableRes val icon: Int, val scr
  * [backdrop] is what is blurred behind the bar, and must have the size of the parent.
  */
 @Composable
-fun TabBar(tabs: List<SettingsTab>, position: () -> Float, selected: Int, onSelect: (Int) -> Unit, backdrop: GraphicsLayer, modifier: Modifier = Modifier) {
+fun TabBar(tabs: List<SettingsTab>, position: () -> Float, selected: () -> Int, onSelect: (Int) -> Unit, backdrop: GraphicsLayer, modifier: Modifier = Modifier) {
     val dark = isSystemInDarkTheme()
     val density = LocalDensity.current.density
     val tint = Color(if (dark) Tokens.COLOR_PANEL_DARK else Tokens.COLOR_PANEL_LIGHT)
@@ -100,7 +100,7 @@ fun TabBar(tabs: List<SettingsTab>, position: () -> Float, selected: Int, onSele
                     .width(width)
                     .fillMaxHeight()
                     .clip(CircleShape)
-                    .selectable(index == selected, interactionSource = null, indication = null, role = Role.Tab) { onSelect(index) },
+                    .selectable(index == selected(), interactionSource = null, indication = null, role = Role.Tab) { onSelect(index) },
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
