@@ -82,9 +82,9 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     private val moreSuggestionsContainer: View
+    private var suggestedWords = SuggestedWords.emptyInstance
     private val wordViews = ArrayList<TextView>()
     private val debugInfoViews = ArrayList<TextView>()
-    private val dividerViews = ArrayList<View>()
 
     init {
         val inflater = LayoutInflater.from(context)
@@ -98,10 +98,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             word.contentDescription = resources.getString(R.string.spoken_empty_suggestion)
             word.setOnClickListener(this)
             word.setOnLongClickListener(this)
-            if (colors is GlassColors) word.background = colors.createButtonBackground(true)
+            if (colors is GlassColors) word.background = colors.createWordBackground()
             wordViews.add(word)
-            val divider = inflater.inflate(R.layout.suggestion_divider, null)
-            dividerViews.add(divider)
             val info = TextView(context, null, R.attr.suggestionWordStyle)
             info.setTextColor(colors.get(ColorType.KEY_TEXT))
             info.setTextSize(TypedValue.COMPLEX_UNIT_DIP, DEBUG_INFO_TEXT_SIZE_IN_DIP)
@@ -175,10 +173,9 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     private lateinit var listener: Listener
-    private var suggestedWords = SuggestedWords.emptyInstance
     private var startIndexOfMoreSuggestions = 0
     private var isExternalSuggestionVisible = false // Required to disable the more suggestions if other suggestions are visible
-    private val layoutHelper = SuggestionStripLayoutHelper(context, attrs, defStyle, wordViews, dividerViews, debugInfoViews)
+    private val layoutHelper = SuggestionStripLayoutHelper(context, attrs, defStyle, wordViews, debugInfoViews)
     private val moreSuggestionsView = moreSuggestionsContainer.findViewById<MoreSuggestionsView>(R.id.more_suggestions_view).apply {
         val slidingListener = object : SimpleOnGestureListener() {
             override fun onScroll(down: MotionEvent?, me: MotionEvent, deltaX: Float, deltaY: Float): Boolean {
@@ -235,22 +232,25 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         }
 
         toolbarExpandKey.scaleX = (if (toolbarVisible) -1f else 1f) * direction
+        updateEdgeKeys()
     }
 
     fun setSuggestions(suggestions: SuggestedWords, isRtlLanguage: Boolean) {
         clear()
         setRtl(isRtlLanguage)
         suggestedWords = suggestions
-        startIndexOfMoreSuggestions = layoutHelper.layoutAndReturnStartIndexOfMoreSuggestions(
-            context, suggestedWords, suggestionsStrip, this
-        )
         isExternalSuggestionVisible = false
         updateKeys()
+        // words are only shown without the keys at the edges, so they have the whole width
+        startIndexOfMoreSuggestions = layoutHelper.layoutAndReturnStartIndexOfMoreSuggestions(
+            context, suggestedWords, suggestionsStrip, this, width - paddingLeft - paddingRight
+        )
     }
 
     fun setExternalSuggestionView(view: View?, addCloseButton: Boolean) {
         clear()
         isExternalSuggestionVisible = true
+        updateEdgeKeys()
 
         if (addCloseButton) {
             val wrapper = LinearLayout(context)
@@ -496,20 +496,20 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
 
     private fun updateKeys() {
         updateVoiceKey()
-        val settingsValues = Settings.getValues()
-
-        val toolbarIsExpandable = settingsValues.mToolbarMode == ToolbarMode.EXPANDABLE
-        if (settingsValues.mIncognitoModeEnabled) {
-            toolbarExpandKey.setImageDrawable(incognitoIcon)
-            toolbarExpandKey.isVisible = true
-        } else {
-            toolbarExpandKey.setImageDrawable(toolbarArrowIcon)
-            toolbarExpandKey.isVisible = toolbarIsExpandable
-        }
-
+        val toolbarIsExpandable = Settings.getValues().mToolbarMode == ToolbarMode.EXPANDABLE
+        toolbarExpandKey.setImageDrawable(if (Settings.getValues().mIncognitoModeEnabled) incognitoIcon else toolbarArrowIcon)
         toolbarExpandKey.setOnClickListener(if (!toolbarIsExpandable) null else this)
-        pinnedKeys.visibility = suggestionsStrip.visibility
-        isExternalSuggestionVisible = false
+        updateEdgeKeys()
+    }
+
+    /** While there are words to choose from, there is nothing else in the strip. */
+    private fun updateEdgeKeys() {
+        val onlyWords = !toolbarContainer.isVisible && !isExternalSuggestionVisible
+            && !suggestedWords.isEmpty() && suggestedWords !is PunctuationSuggestions
+        val settingsValues = Settings.getValues()
+        toolbarExpandKey.isVisible = !onlyWords
+            && (settingsValues.mIncognitoModeEnabled || settingsValues.mToolbarMode == ToolbarMode.EXPANDABLE)
+        pinnedKeys.visibility = if (onlyWords) GONE else suggestionsStrip.visibility
     }
 
     private fun addKeyToPinnedKeys(pinnedKey: ToolbarKey) {

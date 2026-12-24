@@ -122,7 +122,6 @@
         <item name="minMoreSuggestionsWidth">@fraction/config_min_more_suggestions_width</item>
         <item name="android:background">@drawable/keyboard_background_lxx_base</item>
         <item name="android:src">@drawable/suggestions_strip_divider</item>
-        <item name="suggestionStripOptions">autoCorrectBold|validTypedWordBold</item>
         <item name="alphaObsoleted">70%</item>
     </style>
 

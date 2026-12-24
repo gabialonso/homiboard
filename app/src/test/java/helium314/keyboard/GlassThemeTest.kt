@@ -14,6 +14,7 @@ import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.FrameLayout
 import android.widget.ImageButton
+import android.widget.TextView
 import androidx.core.content.edit
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
@@ -119,6 +120,51 @@ class GlassThemeTest {
             assertTrue(Color.alpha(pressed.getPixel(80, 80)) > 0, "$key pressed")
             assertEquals(0, Color.alpha(pressed.getPixel(2, 2)), "$key must be round")
         }
+    }
+
+    @Test fun onlyWordsWhileTyping() {
+        latinIME.prefs().edit { putBoolean(Settings.PREF_ALWAYS_INCOGNITO_MODE, true) }
+        val strip = laidOutStrip()
+        val icons = listOf(R.id.suggestions_strip_toolbar_key, R.id.pinned_keys).map { strip.findViewById<View>(it) }
+        val words = strip.findViewById<ViewGroup>(R.id.suggestions_strip)
+        strip.setSuggestions(typing(willAutoCorrect = true), false)
+        assertTrue(icons.none { it.isVisible }, "icons while typing")
+        assertEquals(3, words.childCount, "only the words, without dividers")
+        for (i in 0..2)
+            assertTrue((words.getChildAt(i) as TextView).compoundDrawables.all { it == null }, "no hint under word $i")
+        strip.setSuggestions(SuggestedWords.emptyInstance, false)
+        assertTrue(icons.all { it.isVisible }, "icons back when nothing is typed")
+        strip.setSuggestions(typing(willAutoCorrect = true), false)
+        strip.setExternalSuggestionView(View(latinIME), false)
+        assertTrue(icons.all { it.isVisible }, "icons next to the clipboard suggestion")
+    }
+
+    @Test fun onlyTheWordSpaceInsertsIsHighlighted() {
+        val strip = laidOutStrip()
+        val words = strip.findViewById<ViewGroup>(R.id.suggestions_strip)
+        val word = { i: Int -> words.getChildAt(i) as TextView }
+        val fill = { view: View ->
+            val bitmap = Bitmap.createBitmap(300, 150, Bitmap.Config.ARGB_8888)
+            view.background.apply { state = view.drawableState; setBounds(0, 0, 300, 150) }.draw(Canvas(bitmap))
+            Color.alpha(bitmap.getPixel(150, 75))
+        }
+        strip.setSuggestions(typing(willAutoCorrect = true), false)
+        assertTrue(fill(word(1)) > 0, "no capsule")
+        assertEquals(listOf(0, 0), listOf(fill(word(0)), fill(word(2))))
+        assertTrue(Color.alpha(word(0).currentTextColor) < Color.alpha(word(1).currentTextColor), "others are not dimmed")
+        strip.setSuggestions(typing(willAutoCorrect = false), false)
+        assertEquals(listOf(0, 0, 0), (0..2).map { fill(word(it)) })
+        assertEquals(1, (0..2).map { word(it).currentTextColor }.distinct().size)
+    }
+
+    private fun typing(willAutoCorrect: Boolean) = SuggestedWords(
+        arrayListOf(suggestion("ola", 9), suggestion("hola", 8), suggestion("olas", 7), suggestion("ole", 6), suggestion("oler", 5)),
+        null, null, false, willAutoCorrect, false, InputStyle.TYPING, 0)
+
+    private fun laidOutStrip(): SuggestionStripView = showStrip().apply {
+        measure(View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(150, View.MeasureSpec.EXACTLY))
+        layout(0, 0, 1000, 150)
     }
 
     @Test fun toolbarKeysAreSpacedEvenly() {

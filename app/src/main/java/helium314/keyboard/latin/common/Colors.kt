@@ -9,6 +9,7 @@ import android.graphics.ColorFilter
 import android.graphics.PorterDuff
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.StateListDrawable
 import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
@@ -149,11 +150,21 @@ class GlassColors private constructor(
      * What is behind a button or word of the strip: nothing, and while pressed the same round highlight as in popups.
      * With [fillWidth] it is a pill over the whole width, otherwise a circle.
      */
-    fun createButtonBackground(fillWidth: Boolean = false): Drawable {
+    fun createButtonBackground(fillWidth: Boolean = false): Drawable = createStripShape(fillWidth, Color.TRANSPARENT)
+
+    /** Behind a suggested word. While activated, which means space inserts it, there is a pill made like a key. */
+    fun createWordBackground(): Drawable = StateListDrawable().apply {
+        addState(intArrayOf(android.R.attr.state_activated), createStripShape(true, get(KEY_BACKGROUND)))
+        addState(intArrayOf(), createButtonBackground(true))
+    }
+
+    private fun createStripShape(fillWidth: Boolean, color: Int): Drawable {
         val rim = createRim(Float.MAX_VALUE, density)
         val size = (Tokens.SIZE_STRIP_PRESS_DP * density).toInt()
-        val highlight = GlassKeyDrawable(Color.TRANSPARENT, Color.TRANSPARENT, pressedOverlay(isNight), rim, rim)
-        return LayerDrawable(arrayOf(highlight)).apply {
+        val top = if (Color.alpha(color) == 0) color else withAlpha(color,
+            if (isNight) Tokens.EFFECT_GLASS_KEY_ALPHA_TOP_DARK else Tokens.EFFECT_GLASS_KEY_ALPHA_TOP_LIGHT)
+        val shape = GlassKeyDrawable(top, color, pressedOverlay(isNight), rim, rim)
+        return LayerDrawable(arrayOf(shape)).apply {
             setLayerHeight(0, size)
             if (!fillWidth) setLayerWidth(0, size)
             setLayerGravity(0, if (fillWidth) Gravity.CENTER_VERTICAL or Gravity.FILL_HORIZONTAL else Gravity.CENTER)
@@ -192,7 +203,7 @@ class GlassColors private constructor(
                     ACTION_KEY_ICON -> Color.WHITE
                     KEY_PREVIEW_BACKGROUND, POPUP_KEYS_BACKGROUND, MORE_SUGGESTIONS_BACKGROUND, GESTURE_PREVIEW,
                         MORE_SUGGESTIONS_WORD_BACKGROUND, AUTOFILL_BACKGROUND_CHIP -> popup
-                    KEY_HINT_TEXT, SPACE_BAR_TEXT, MORE_SUGGESTIONS_HINT -> hint
+                    KEY_HINT_TEXT, SPACE_BAR_TEXT -> hint
                     // transparent, but the brightness decides about the color of the navigation bar icons
                     NAVIGATION_BAR, MAIN_BACKGROUND, STRIP_BACKGROUND, ONE_HANDED_MODE_BUTTON ->
                         ColorUtils.setAlphaComponent(getPanelColor(isNight), 0)
@@ -231,7 +242,6 @@ enum class ColorType {
     KEY_HINT_TEXT,
     KEY_PREVIEW_BACKGROUND,
     KEY_PREVIEW_TEXT,
-    MORE_SUGGESTIONS_HINT,
     MORE_SUGGESTIONS_BACKGROUND,
     MORE_SUGGESTIONS_WORD_BACKGROUND,
     POPUP_KEYS_BACKGROUND,
@@ -247,9 +257,6 @@ enum class ColorType {
     CLIPBOARD_SUGGESTION_BACKGROUND,
     CLIPBOARD_SUGGESTION_ICON,
     SUGGESTED_WORD,
-    SUGGESTION_AUTO_CORRECT,
-    SUGGESTION_TYPED_WORD,
-    SUGGESTION_VALID_WORD,
     TOOL_BAR_EXPAND_KEY,
     TOOL_BAR_EXPAND_KEY_BACKGROUND,
     TOOL_BAR_KEY,
