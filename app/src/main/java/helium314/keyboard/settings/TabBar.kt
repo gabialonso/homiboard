@@ -4,6 +4,7 @@ package helium314.keyboard.settings
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -25,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +44,7 @@ import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
@@ -51,16 +54,18 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import helium314.keyboard.design.Tokens
 import helium314.keyboard.latin.glass.GlassRim
+import kotlin.math.roundToInt
 
 class SettingsTab(@StringRes val title: Int, @DrawableRes val icon: Int, val screen: @Composable () -> Unit)
 
 /**
- * A floating piece of glass for switching between [tabs].
+ * A floating piece of glass for switching between [tabs], by tapping one or dragging along the bar.
  * The selection is at [position], which is not an integer while the user is swiping.
+ * While dragging, [onDrag] gets the position under the finger, and [onSelect] the nearest tab on release.
  * [backdrop] is what is blurred behind the bar, and must have the size of the parent.
  */
 @Composable
-fun TabBar(tabs: List<SettingsTab>, position: () -> Float, selected: () -> Int, onSelect: (Int) -> Unit, backdrop: GraphicsLayer, modifier: Modifier = Modifier) {
+fun TabBar(tabs: List<SettingsTab>, position: () -> Float, selected: () -> Int, onSelect: (Int) -> Unit, onDrag: (Float) -> Unit, backdrop: GraphicsLayer, modifier: Modifier = Modifier) {
     val dark = isSystemInDarkTheme()
     val density = LocalDensity.current.density
     val tint = Color(if (dark) Tokens.COLOR_PANEL_DARK else Tokens.COLOR_PANEL_LIGHT)
@@ -69,6 +74,8 @@ fun TabBar(tabs: List<SettingsTab>, position: () -> Float, selected: () -> Int, 
     val rim = remember(dark, density) { GlassRim.create(Float.MAX_VALUE, density, dark) }
     val blurred = rememberGraphicsLayer()
     var place by remember { mutableStateOf(Offset.Zero) }
+    val drag by rememberUpdatedState(onDrag)
+    val select by rememberUpdatedState(onSelect)
     BoxWithConstraints(
         modifier
             .fillMaxWidth()
@@ -87,6 +94,19 @@ fun TabBar(tabs: List<SettingsTab>, position: () -> Float, selected: () -> Int, 
             }
             .padding(Tokens.SPACE_TAB_PADDING_DP.dp)
             .selectableGroup()
+            .pointerInput(tabs.size) {
+                val overlap = Tokens.SPACE_TAB_OVERLAP_DP.dp.toPx()
+                var finger = 0f
+                detectHorizontalDragGestures(
+                    onDragEnd = { select(finger.roundToInt()) },
+                    onDragCancel = { select(finger.roundToInt()) }
+                ) { change, _ ->
+                    change.consume()
+                    val distance = (size.width - overlap) / tabs.size
+                    finger = ((change.position.x - (distance + overlap) / 2) / distance).coerceIn(0f, tabs.lastIndex.toFloat())
+                    drag(finger)
+                }
+            }
     ) {
         val distance = (maxWidth - Tokens.SPACE_TAB_OVERLAP_DP.dp) / tabs.size
         val width = distance + Tokens.SPACE_TAB_OVERLAP_DP.dp

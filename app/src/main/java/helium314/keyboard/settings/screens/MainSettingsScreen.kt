@@ -59,6 +59,7 @@ import helium314.keyboard.settings.preferences.SwitchPreference
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 @Composable
 fun MainSettingsScreen(onClickBack: () -> Unit) {
@@ -99,6 +100,7 @@ fun MainSettingsScreen(onClickBack: () -> Unit) {
             position = { pagerState.currentPage + pagerState.currentPageOffsetFraction },
             selected = { pagerState.targetPage },
             onSelect = { scope.launch { pagerState.animateScrollToPage(it) } },
+            onDrag = { scope.launch { pagerState.scrollToPage(it.roundToInt(), it - it.roundToInt()) } },
             backdrop = backdrop,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
