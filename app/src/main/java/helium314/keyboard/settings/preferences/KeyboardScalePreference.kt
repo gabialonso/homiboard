@@ -129,7 +129,7 @@ private fun KeyboardScaleDialog(
                         val visible = variant.split(SPLIT).none { it in forbiddenDimensions }
                         // default animations make the dialog flash (see also DictionaryDialog)
                         AnimatedVisibility(visible, exit = fadeOut(), enter = fadeIn()) {
-                            WithSmallTitle(variant.ifEmpty { stringResource(R.string.button_default) }) {
+                            WithSmallTitle(variant.ifEmpty { stringResource(R.string.portrait) }) {
                                 PillSlider(
                                     value = sliderPosition,
                                     onValueChange = { sliderPosition = it },

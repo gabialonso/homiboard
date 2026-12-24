@@ -37,7 +37,7 @@
     <string name="save">"Guardar"</string>
     <string name="subtype_locale">"Idioma"</string>
     <string name="keyboard_layout_set">"Tipo"</string>
-    <string name="button_default">"Predeterminado"</string>
+    <string name="button_default">Restablecer</string>
     <string name="setup_welcome_title">Bienvenido a %s</string>
     <string name="setup_welcome_additional_description">"con escritura gestual"</string>
     <string name="setup_start_action">"Empezar"</string>
@@ -55,21 +55,21 @@
     <string name="dictionary_available">"Diccionario disponible"</string>
     <string name="settings">"Ajustes"</string>
     <string name="delete">"Eliminar"</string>
-    <string name="user_dict_settings_add_shortcut_option_name">"Acceso directo:"</string>
+    <string name="user_dict_settings_add_shortcut_option_name">Atajo:</string>
     <string name="user_dict_settings_add_locale_option_name">"Idioma:"</string>
     <string name="user_dict_settings_add_word_hint">"Escribe una palabra"</string>
-    <string name="user_dict_settings_add_shortcut_hint">"Introducir"</string>
+    <string name="user_dict_settings_add_shortcut_hint">Atajo (opcional)</string>
     <string name="user_dict_settings_edit_dialog_title">"Editar palabra"</string>
     <string name="user_dict_settings_all_languages">"Todos los idiomas"</string>
-    <string name="number_row_summary">Mostrar siempre la fila de números</string>
+    <string name="number_row_summary">Los números en una fila sobre las letras</string>
     <string name="spell_checker_service_name">Corrector ortográfico de Homiboard</string>
     <string name="android_spell_checker_settings">Ajustes del corrector ortográfico de Homiboard</string>
-    <string name="prefs_keyboard_height_scale">Escala de altura del teclado</string>
+    <string name="prefs_keyboard_height_scale">Altura del teclado</string>
     <string name="more_keys_strip_description">Más teclas</string>
     <string name="number_row">Fila de números</string>
     <string name="settings_category_clipboard_history">Historial del portapapeles</string>
-    <string name="enable_clipboard_history">Habilitar el historial del portapapeles</string>
-    <string name="enable_clipboard_history_summary">Si se desactiva, la tecla del portapapeles pegará el contenido disponible si lo hay</string>
+    <string name="enable_clipboard_history">Recordar lo que copias</string>
+    <string name="enable_clipboard_history_summary">Si está desactivado, el botón del portapapeles solo pega lo último que copiaste</string>
     <string name="select_input_method">"Selecciona un método de entrada"</string>
     <string name="undo">"Deshacer"</string>
     <string name="redo">"Rehacer"</string>
@@ -81,12 +81,12 @@
     <string name="label_search_key">"Buscar"</string>
     <string name="label_pause_key">"Pausar"</string>
     <string name="label_wait_key">"Espera"</string>
-    <string name="backup_restore_title">Copia de seguridad y restauración</string>
-    <string name="backup_error">Error de copia de seguridad: %s</string>
-    <string name="restore_error">Error al restaurar la copia de seguridad: %s</string>
+    <string name="backup_restore_title">Copia de seguridad</string>
+    <string name="backup_error">No se pudo guardar la copia: %s</string>
+    <string name="restore_error">No se pudo cargar la copia: %s</string>
     <string name="button_backup">Copia de seguridad</string>
     <string name="button_restore">Restaurar</string>
-    <string name="secondary_locale">Escritura multilingüe</string>
+    <string name="secondary_locale">Escribir en varios idiomas</string>
     <string name="show_popup_keys_title">Mostrar más letras con diacríticos en la ventana emergente</string>
     <string name="show_popup_keys_more">Añadir variantes comunes</string>
     <string name="show_popup_keys_all">Añadir todas las variantes disponibles</string>
@@ -107,12 +107,12 @@
     <string name="add_new_dictionary_title">Añadir diccionario desde archivo</string>
     <string name="button_select_language">Seleccionar idioma</string>
     <string name="replace_dictionary">Reemplazar diccionario</string>
-    <string name="remove_dictionary_message">¿Realmente quieres eliminar el diccionario de usuario «%s»?</string>
+    <string name="remove_dictionary_message">¿Eliminar el diccionario \"%s\" que agregaste?</string>
     <string name="no_dictionary_dont_show_again_button">No ver de nuevo</string>
     <string name="dictionary_link_text">aquí</string>
     <string name="available_dictionary_experimental">%s (experimental)</string>
     <string name="dictionary_file_error">Error: Archivo no válido</string>
-    <string name="dictionary_file_wrong_script">Error: script incompatible con este teclado</string>
+    <string name="dictionary_file_wrong_script">Ese diccionario usa otro alfabeto y no sirve para este teclado</string>
     <string name="dictionary_load_error">Error al cargar diccionario</string>
     <string name="user_dict_settings_add_weight_value">Ancho:</string>
     <string name="user_dict_word_already_present">Esta palabra ya está presente en el diccionario del usuario %s. Por favor, escriba otra.</string>
@@ -129,26 +129,26 @@
     <string name="about_github_link">Ver en GitHub</string>
     <string name="gnu_gpl">Licencia Pública General GNU v3.0</string>
     <string name="dialog_close">Cerrar</string>
-    <string name="backup_restore_message">Guardar o cargar desde un archivo. Advertencia: la restauración sobrescribirá los datos existentes</string>
+    <string name="backup_restore_message">Guarda tus ajustes y palabras en un archivo o cárgalos desde uno. Al cargarlos se reemplaza lo que tienes ahora.</string>
     <string name="clear_clipboard" tools:keep="@string/clear_clipboard">Borrar portapapeles</string>
-    <string name="replace_dictionary_message">¿Realmente quieres reemplazar el diccionario de usuario «%1$s»?\n \nDiccionario actual: \n%2$s \n \nDiccionario nuevo: \n%3$s</string>
+    <string name="replace_dictionary_message">¿Reemplazar el diccionario \"%1$s\" que agregaste?</string>
     <string name="theme_name_darker" tools:keep="@string/theme_name_darker">Modo ultra oscuro</string>
     <string name="setup_step3_action">Configurar el teclado</string>
     <string name="dictionary_settings_category">Diccionarios</string>
     <string name="internal_dictionary_summary">Diccionario interno principal</string>
     <string name="license">Licencia de código abierto</string>
     <string name="add_dictionary">Seleccione un diccionario para añadir. Los diccionarios con formato .dict pueden ser descargados %s.</string>
-    <string name="disable_personalized_dicts_message">Advertencia: Al desactivar esta opción, se borrarán los datos aprendidos</string>
+    <string name="disable_personalized_dicts_message">Si lo desactivas, se borran las palabras que el teclado aprendió de ti.</string>
     <string name="layout_symbols" tools:keep="@string/layout_symbols">Símbolos</string>
     <string name="layout_symbols_shifted" tools:keep="@string/layout_symbols_shifted">Más símbolos</string>
     <string name="layout_number" tools:keep="@string/layout_number">Números</string>
-    <string name="pinned_toolbar_keys">Seleccionar teclas fijas de la barra de herramientas</string>
+    <string name="pinned_toolbar_keys">Botones siempre a la vista</string>
     <string name="layout_functional_keys" tools:keep="@string/layout_functional_keys">Teclas funcionales</string>
     <string name="settings_screen_appearance">Apariencia</string>
     <string name="action_none">Ninguna</string>
     <string name="toast_msg_clipboard_copy">Contenido copiado</string>
     <string name="show_popup_keys_normal">Mostrar variantes definidas en los idiomas del teclado</string>
-    <string name="toolbar_keys">Seleccionar teclas de la barra de herramientas</string>
+    <string name="toolbar_keys">Botones de la barra superior</string>
     <string name="hint_source">Seleccionar origen de los símbolos</string>
     <string name="layout_symbols_arabic" tools:keep="@string/layout_symbols_arabic">Símbolos (Árabe)</string>
     <string name="layout_phone" tools:keep="@string/layout_phone">Teléfono</string>
@@ -157,7 +157,7 @@
     <string name="layout_numpad_landscape" tools:keep="@string/layout_numpad_landscape">Teclado numérico (horizontal)</string>
     <string name="subtype_xdq">Kaitag</string>
     <string name="close_history" tools:keep="@string/close_history">Cerrar historial del portapapeles</string>
-    <string name="clipboard_toolbar_keys">Seleccionar teclas de la barra de herramientas del portapapeles</string>
+    <string name="clipboard_toolbar_keys">Botones del portapapeles</string>
     <string name="theme_name_user" tools:keep="@string/theme_name_user">Definido por el usuario</string>
     <string name="theme_name_pink" tools:keep="@string/theme_name_pink">Rosa</string>
     <string name="theme_name_sand" tools:keep="@string/theme_name_sand">Arena</string>
@@ -165,7 +165,7 @@
     <string name="emoji" tools:keep="@string/emoji">Emoji</string>
     <string name="layout_functional_keys_symbols" tools:keep="@string/layout_functional_keys_symbols">Teclas funcionales (Símbolos)</string>
     <string name="layout_functional_keys_symbols_shifted" tools:keep="@string/layout_functional_keys_symbols_shifted">Teclas funcionales (Más símbolos)</string>
-    <string name="settings_screen_toolbar">Barra de herramientas</string>
+    <string name="settings_screen_toolbar">Barra superior</string>
     <string name="theme_name_blue_gray" tools:keep="@string/theme_name_blue_gray">Azúl grisáceo</string>
     <string name="theme_name_chocolate" tools:keep="@string/theme_name_chocolate">Chocolate</string>
     <string name="theme_name_cloudy" tools:keep="@string/theme_name_cloudy">Nuboso</string>
@@ -196,19 +196,20 @@
     <string name="show_popup_keys_main">Añadir variantes muy comunes (predeterminado)</string>
     <string name="label_bin" tools:keep="@string/label_bin">Papelera</string>
     <string name="subtype_dru">Dargwa (Urakhi)</string>
-    <string name="prefs_font_scale">Tamaño de la fuente del teclado</string>
-    <string name="custom_subtype">Subtipo personalizado</string>
+    <string name="prefs_font_scale">Tamaño de las letras</string>
+    <string name="custom_subtype">Personalizado</string>
     <string name="layout_number_row_basic" tools:keep="@string/layout_number_row_basic">Fila de números (básica)</string>
     <string name="layout_functional_keys_tablet" tools:keep="@string/layout_functional_keys_tablet">Teclas funcionales (pantalla grande)</string>
     <string name="locales_with_dict">Idiomas con diccionarios</string>
     <string name="suggest_emojis">Sugerir emojis</string>
-    <string name="suggest_emojis_summary">Usa el diccionario de emojis en las sugerencias normales</string>
+    <string name="suggest_emojis_summary">Muestra emojis entre las palabras sugeridas</string>
     <string name="emoji_dictionary_required">Se necesita un diccionario de emojis para usar esta función. Los diccionarios en formato .dict se pueden descargar %s.</string>
     <string name="clipboard_history_pinned_first">Mostrar los elementos fijados arriba</string>
     <string name="backup_restored">Copia de seguridad restaurada</string>
     <string name="subtype_with_layout_generic">%1$s (%2$s)</string>
     <string name="layout_emoji_bottom_row_with_action" tools:keep="@string/layout_emoji_bottom_row_with_action">Sección inferior de emoticonos con tecla de acción</string>
     <string name="layout_clip_bottom_row_with_action" tools:keep="@string/layout_clip_bottom_row_with_action">Sección inferior de portapapeles con tecla de acción</string>
+    <string name="portrait">Vertical</string>
     <string name="landscape">Horizontal</string>
     <string name="toolbar_mode_suggestion_strip" tools:keep="@string/toolbar_mode_suggestion_strip">Solo sugerencias</string>
     <string name="toolbar_mode_hidden" tools:keep="@string/toolbar_mode_hidden">Oculto</string>

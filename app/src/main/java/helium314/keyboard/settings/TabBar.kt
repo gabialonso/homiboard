@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,12 +52,21 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.max
 import helium314.keyboard.design.Tokens
 import helium314.keyboard.latin.glass.GlassRim
 import kotlin.math.roundToInt
 
 class SettingsTab(@StringRes val title: Int, @DrawableRes val icon: Int, val screen: @Composable () -> Unit)
+
+/** Height of [TabBar], which grows with the text size of the system. */
+@Composable
+fun tabBarHeight(): Dp {
+    val label = with(LocalDensity.current) { MaterialTheme.typography.labelSmall.lineHeight.toDp() }
+    return max(Tokens.SIZE_TAB_BAR_HEIGHT_DP.dp, Tokens.SIZE_TAB_ICON_DP.dp + label + Tokens.SPACE_TAB_PADDING_DP.dp * 2)
+}
 
 /**
  * A floating piece of glass for switching between [tabs], by tapping one or dragging along the bar.
@@ -74,13 +84,17 @@ fun TabBar(tabs: List<SettingsTab>, position: () -> Float, selected: () -> Int, 
     val rim = remember(dark, density) { GlassRim.create(Float.MAX_VALUE, density, dark) }
     val blurred = rememberGraphicsLayer()
     var place by remember { mutableStateOf(Offset.Zero) }
+    val barHeight = tabBarHeight()
+    val labelStyle = MaterialTheme.typography.labelSmall
+    // large text shrinks to fit its tab, but not below the normal size
+    val labelSize = TextAutoSize.StepBased(minFontSize = labelStyle.fontSize / LocalDensity.current.fontScale, maxFontSize = labelStyle.fontSize)
     val drag by rememberUpdatedState(onDrag)
     val select by rememberUpdatedState(onSelect)
     BoxWithConstraints(
         modifier
             .fillMaxWidth()
             .padding(horizontal = Tokens.SPACE_TAB_BAR_MARGIN_DP.dp)
-            .height(Tokens.SIZE_TAB_BAR_HEIGHT_DP.dp)
+            .height(barHeight)
             .onPlaced { place = it.positionInParent() }
             .shadow(Tokens.EFFECT_ELEVATION_TAB_BAR_DP.dp, CircleShape, ambientColor = Color.Black.copy(alpha = 0.5f), spotColor = Color.Black.copy(alpha = 0.4f))
             .clip(CircleShape)
@@ -125,7 +139,7 @@ fun TabBar(tabs: List<SettingsTab>, position: () -> Float, selected: () -> Int, 
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Icon(painterResource(tab.icon), null, Modifier.size(Tokens.SIZE_TAB_ICON_DP.dp), tint = MaterialTheme.colorScheme.onSurface)
-                Text(stringResource(tab.title), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+                Text(stringResource(tab.title), style = labelStyle, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, autoSize = labelSize)
             }
         }
     }

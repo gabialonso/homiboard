@@ -51,6 +51,7 @@ import helium314.keyboard.settings.SettingsDestination
 import helium314.keyboard.settings.SettingsTab
 import helium314.keyboard.settings.SettingsWithoutKey
 import helium314.keyboard.settings.TabBar
+import helium314.keyboard.settings.tabBarHeight
 import helium314.keyboard.settings.initPreview
 import helium314.keyboard.settings.preferences.BackupRestorePreference
 import helium314.keyboard.settings.preferences.Preference
@@ -82,10 +83,11 @@ fun MainSettingsScreen(onClickBack: () -> Unit) {
     }
     val backdrop = rememberGraphicsLayer()
     val margin = Tokens.SPACE_TAB_BAR_MARGIN_DP.dp
-    val fadeHeight = Tokens.SIZE_TAB_BAR_HEIGHT_DP.dp + margin * 2
+    val barHeight = tabBarHeight()
+    val fadeHeight = barHeight + margin * 2
     val page = MaterialTheme.colorScheme.background
     Box {
-        CompositionLocalProvider(LocalTabBarSpace provides Tokens.SIZE_TAB_BAR_HEIGHT_DP.dp + margin) {
+        CompositionLocalProvider(LocalTabBarSpace provides barHeight + margin) {
             HorizontalPager(pagerState, beyondViewportPageCount = preparedTabs, modifier = Modifier.drawWithContent {
                 backdrop.record { this@drawWithContent.drawContent() }
                 drawLayer(backdrop)

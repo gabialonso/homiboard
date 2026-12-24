@@ -20,6 +20,7 @@ import kotlin.test.assertTrue
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowLooper
 
@@ -49,6 +50,13 @@ class TabBarTest {
         drag(view, from = 0.4f, to = 0.4f)
         assertEquals(emptyList(), dragged)
         assertEquals(listOf(1), selected)
+    }
+
+    @Test fun barGrowsToFitLargeText() {
+        val normal = show().height
+        RuntimeEnvironment.setFontScale(2f)
+        val large = show().height
+        assertTrue(large > normal, "labels are cut: $large instead of more than $normal")
     }
 
     private fun show(): View {
