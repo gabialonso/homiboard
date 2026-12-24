@@ -4,7 +4,6 @@ package helium314.keyboard.latin.glass
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Outline
-import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.View
@@ -15,8 +14,6 @@ import helium314.keyboard.design.Tokens
 import helium314.keyboard.latin.common.GlassColors
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.Log
-import kotlin.math.max
-import kotlin.math.roundToInt
 
 /**
  * The sheet behind the keyboard when using the glass theme: tint and a lit edge
@@ -29,9 +26,7 @@ class GlassPanelView(context: Context, attrs: AttributeSet?) : View(context, att
     private val sheet = GradientDrawable()
     private var rim: GlassRim? = null
     private var blurWindow: BlurWindow? = null
-    private var image: Drawable? = null
-    private var tint = 0
-    private var applied: Triple<Boolean, Boolean, Drawable?>? = null // night, blur, image
+    private var applied: Pair<Boolean, Boolean>? = null // night, blur
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -54,8 +49,8 @@ class GlassPanelView(context: Context, attrs: AttributeSet?) : View(context, att
         visibility = VISIBLE
         if (!isAttachedToWindow) return
         // the system disables blur for saving power, on user request, and when the device is too hot
-        val blur = colors.backgroundImage == null && BlurWindow.isAvailable(this)
-        val material = Triple(colors.isNight, blur, colors.backgroundImage)
+        val blur = BlurWindow.isAvailable(this)
+        val material = colors.isNight to blur
         if (applied == material) return
 
         clear()
@@ -67,8 +62,6 @@ class GlassPanelView(context: Context, attrs: AttributeSet?) : View(context, att
 
     private fun setMaterial(colors: GlassColors, blur: Boolean) {
         sheet.setColor(if (blur) colors.panelTint else colors.panelColor)
-        image = colors.backgroundImage
-        tint = colors.panelTint
         rim = colors.createRim(radius, density)
         invalidate()
     }
@@ -82,17 +75,6 @@ class GlassPanelView(context: Context, attrs: AttributeSet?) : View(context, att
     }
 
     override fun onDraw(canvas: Canvas) {
-        image?.let {
-            // fill the panel without distorting the image
-            val scale = max(width.toFloat() / it.intrinsicWidth, height.toFloat() / it.intrinsicHeight)
-            val imageWidth = (it.intrinsicWidth * scale).roundToInt()
-            val imageHeight = (it.intrinsicHeight * scale).roundToInt()
-            val left = (width - imageWidth) / 2
-            val top = (height - imageHeight) / 2
-            it.setBounds(left, top, left + imageWidth, top + imageHeight)
-            it.draw(canvas)
-            canvas.drawColor(tint) // keeps the keys readable
-        }
         rim?.draw(canvas, width, height + hiddenHeight())
     }
 

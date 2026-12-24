@@ -18,9 +18,7 @@ import helium314.keyboard.latin.utils.Theme
 import helium314.keyboard.latin.utils.previewDark
 import helium314.keyboard.settings.SearchSettingsScreen
 import helium314.keyboard.settings.Setting
-import helium314.keyboard.settings.SettingsWithoutKey
 import helium314.keyboard.settings.initPreview
-import helium314.keyboard.settings.preferences.BackgroundImagePref
 import helium314.keyboard.settings.preferences.KeyboardScalePreference
 import helium314.keyboard.settings.preferences.ListPreference
 import helium314.keyboard.settings.preferences.ReorderSwitchPreference
@@ -36,8 +34,6 @@ fun AppearanceScreen(
         title = stringResource(R.string.settings_screen_appearance),
         settings = listOf(
             Settings.PREF_THEME_MODE,
-            SettingsWithoutKey.BACKGROUND_IMAGE,
-            SettingsWithoutKey.BACKGROUND_IMAGE_LANDSCAPE,
             R.string.settings_category_keyboard,
             Settings.PREF_SHOW_NUMBER_ROW,
             Settings.PREF_KEYBOARD_HEIGHT_SCALE_PREFIX,
@@ -58,14 +54,6 @@ fun createAppearanceSettings(context: Context) = listOf(
             stringResource(R.string.theme_mode_dark) to KeyboardTheme.MODE_DARK,
         )
         ListPreference(it, items, Defaults.PREF_THEME_MODE) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
-    },
-    Setting(context, SettingsWithoutKey.BACKGROUND_IMAGE, R.string.customize_background_image) {
-        BackgroundImagePref(it, false)
-    },
-    Setting(context, SettingsWithoutKey.BACKGROUND_IMAGE_LANDSCAPE,
-        R.string.customize_background_image_landscape, R.string.summary_customize_background_image_landscape)
-    {
-        BackgroundImagePref(it, true)
     },
     Setting(context, Settings.PREF_KEYBOARD_HEIGHT_SCALE_PREFIX, R.string.prefs_keyboard_height_scale) { setting ->
         KeyboardScalePreference(

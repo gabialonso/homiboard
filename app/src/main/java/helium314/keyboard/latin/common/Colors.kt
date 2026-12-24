@@ -22,7 +22,6 @@ import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.ColorType.*
 import helium314.keyboard.latin.glass.GlassKeyDrawable
 import helium314.keyboard.latin.glass.GlassRim
-import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.brightenOrDarken
 import java.util.EnumMap
 import kotlin.math.max
@@ -82,9 +81,7 @@ private fun pressedStateList(pressed: Int, normal: Int): ColorStateList {
 
 /** Translucent keys for use on top of [helium314.keyboard.latin.glass.GlassPanelView], which provides the background */
 class GlassColors private constructor(
-    private val base: PlainColors, private val density: Float, val isNight: Boolean,
-    /** shown on the panel instead of the app behind it */
-    val backgroundImage: Drawable?
+    private val base: PlainColors, private val density: Float, val isNight: Boolean
 ) : Colors {
     /** opaque color of the panel, for when the glass is not available */
     val panelColor = getPanelColor(isNight)
@@ -202,8 +199,7 @@ class GlassColors private constructor(
                     else -> text
                 }
             }
-            return GlassColors(PlainColors(colors), context.resources.displayMetrics.density, isNight,
-                Settings.readUserBackgroundImage(context, isNight))
+            return GlassColors(PlainColors(colors), context.resources.displayMetrics.density, isNight)
         }
 
         private fun getPanelColor(isNight: Boolean) = if (isNight) Tokens.COLOR_PANEL_DARK else Tokens.COLOR_PANEL_LIGHT

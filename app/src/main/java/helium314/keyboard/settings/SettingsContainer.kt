@@ -65,6 +65,4 @@ object SettingsWithoutKey {
     const val LICENSE = "license"
     const val GITHUB = "github"
     const val BACKUP_RESTORE = "backup_restore"
-    const val BACKGROUND_IMAGE = "background_image"
-    const val BACKGROUND_IMAGE_LANDSCAPE = "background_image_landscape"
 }

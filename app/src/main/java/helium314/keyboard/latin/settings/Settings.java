@@ -9,12 +9,8 @@ package helium314.keyboard.latin.settings;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.content.pm.ApplicationInfo;
 import android.content.res.Configuration;
 import android.content.res.Resources;
-import android.graphics.ImageDecoder;
-import android.graphics.drawable.BitmapDrawable;
-import android.graphics.drawable.Drawable;
 import android.view.ContextThemeWrapper;
 import android.view.inputmethod.EditorInfo;
 
@@ -23,16 +19,9 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
 import helium314.keyboard.compat.ConfigurationCompatKt;
-import helium314.keyboard.keyboard.KeyboardActionListener;
-import helium314.keyboard.keyboard.internal.PopupKeySpec;
 import helium314.keyboard.latin.AudioAndHapticFeedbackManager;
 import helium314.keyboard.latin.InputAttributes;
 import helium314.keyboard.latin.R;
-import helium314.keyboard.latin.RichInputMethodManager;
-import helium314.keyboard.latin.RichInputMethodSubtype;
-import helium314.keyboard.latin.common.StringUtils;
-import helium314.keyboard.latin.suggestions.PunctuationSuggestions;
-import helium314.keyboard.latin.utils.DeviceProtectedUtils;
 import helium314.keyboard.latin.utils.FoldableUtils;
 import helium314.keyboard.latin.utils.KtxKt;
 import helium314.keyboard.latin.utils.LayoutType;
@@ -40,13 +29,7 @@ import helium314.keyboard.latin.utils.Log;
 import helium314.keyboard.latin.utils.ResourceUtils;
 import helium314.keyboard.latin.utils.RunInLocaleKt;
 import helium314.keyboard.latin.utils.SubtypeSettings;
-import helium314.keyboard.latin.utils.ToolbarKey;
-import helium314.keyboard.latin.utils.ToolbarUtilsKt;
-import helium314.keyboard.latin.utils.ToolbarMode;
 
-import java.io.File;
-import java.io.IOException;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.locks.ReentrantLock;
@@ -133,9 +116,6 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     private SharedPreferences mPrefs;
     private SettingsValues mSettingsValues;
     private final ReentrantLock mSettingsValuesLock = new ReentrantLock();
-
-    // static cache for background images to avoid potentially slow reload on every settings reload
-    private final static Drawable[] sCachedBackgroundImages = new Drawable[4];
 
     private static final Settings sInstance = new Settings();
 
@@ -309,40 +289,6 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
         // is NOKEYS and if it's not hidden (e.g. folded inside the device).
         return conf.keyboard != Configuration.KEYBOARD_NOKEYS
                 && conf.hardKeyboardHidden != Configuration.HARDKEYBOARDHIDDEN_YES;
-    }
-
-    @Nullable public static Drawable readUserBackgroundImage(final Context context, final boolean night) {
-        final boolean landscape = context.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
-        final int index = (night ? 1 : 0) + (landscape ? 2 : 0);
-        if (sCachedBackgroundImages[index] != null) return sCachedBackgroundImages[index];
-
-        File image = getCustomBackgroundFile(context, night, landscape);
-        if (!image.isFile() && landscape)
-            image = getCustomBackgroundFile(context, night, false); // fall back to portrait image for historic reasons
-        if (!image.isFile()) return null;
-        try {
-            sCachedBackgroundImages[index] = decodeForScreen(context, image);
-            return sCachedBackgroundImages[index];
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    /** Photos are much larger than the screen, so don't keep all of their pixels in memory. */
-    private static Drawable decodeForScreen(final Context context, final File image) throws IOException {
-        final int screenWidth = context.getResources().getDisplayMetrics().widthPixels;
-        return ImageDecoder.decodeDrawable(ImageDecoder.createSource(image), (decoder, info, source) -> {
-            decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE); // also usable when not drawing with hardware
-            decoder.setTargetSampleSize(Math.max(1, info.getSize().getWidth() / screenWidth));
-        });
-    }
-
-    public static File getCustomBackgroundFile(final Context context, final boolean night, final boolean landscape) {
-        return new File(DeviceProtectedUtils.getFilesDir(context), "custom_background_image" + (landscape ? "_landscape" : "") + (night ? "_night" : ""));
-    }
-
-    public static void clearCachedBackgroundImages() {
-        Arrays.fill(sCachedBackgroundImages, null);
     }
 
     public static Context getDayNightContext(final Context context, final boolean wantNight) {

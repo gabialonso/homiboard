@@ -84,26 +84,6 @@ class GlassThemeTest {
         }
     }
 
-    @Test fun backgroundImageIsShownOnPanel() {
-        val file = Settings.getCustomBackgroundFile(latinIME, false, false)
-        file.parentFile!!.mkdirs()
-        val image = Bitmap.createBitmap(40, 20, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.RED) }
-        file.outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        Settings.clearCachedBackgroundImages()
-        try {
-            val panel = showKeyboard()
-            val bitmap = Bitmap.createBitmap(panel.width, panel.height, Bitmap.Config.ARGB_8888)
-            panel.draw(Canvas(bitmap))
-            val expected = ColorUtils.compositeColors((Settings.getValues().mColors as GlassColors).panelTint, Color.RED)
-            val actual = bitmap.getPixel(panel.width / 2, panel.height / 2)
-            assertEquals(Color.red(expected).toFloat(), Color.red(actual).toFloat(), 2f)
-            assertEquals(Color.green(expected).toFloat(), Color.green(actual).toFloat(), 2f)
-        } finally {
-            file.delete()
-            Settings.clearCachedBackgroundImages()
-        }
-    }
-
     @Test fun toolbarKeysOnlyShowABackgroundWhilePressed() {
         val strip = showStrip()
         for (key in listOf(ToolbarKey.EMOJI, ToolbarKey.VOICE)) {
