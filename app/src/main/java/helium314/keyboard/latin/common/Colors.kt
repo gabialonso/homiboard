@@ -661,11 +661,13 @@ class GlassColors private constructor(
             MAIN_BACKGROUND, STRIP_BACKGROUND -> Unit
             POPUP_KEYS_BACKGROUND, MORE_SUGGESTIONS_BACKGROUND -> {
                 val gap = Tokens.SPACE_KEY_GAP_DP * density
+                view.elevation = Tokens.EFFECT_ELEVATION_POPUP_DP * density
                 if (view.background !is GlassKeyDrawable)
                     view.background = createPopup(color, Tokens.SHAPE_RADIUS_KEY_DP * density + gap).apply { padding = gap.toInt() }
                 return
             }
             KEY_PREVIEW_BACKGROUND -> {
+                view.elevation = Tokens.EFFECT_ELEVATION_POPUP_DP * density
                 // the view also covers the key, but the key should stay visible
                 if (view.background !is LayerDrawable)
                     view.background = LayerDrawable(arrayOf(createPopup(color, Tokens.SHAPE_RADIUS_KEY_DP * density))).apply {

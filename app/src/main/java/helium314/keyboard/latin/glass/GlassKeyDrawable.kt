@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.LinearGradient
+import android.graphics.Outline
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.Rect
@@ -49,6 +50,9 @@ class GlassKeyDrawable(
         rect.set(padding, padding, padding, padding)
         return padding != 0
     }
+
+    override fun getOutline(outline: Outline) =
+        outline.setRoundRect(bounds, normalRim.radiusFor(bounds.width(), bounds.height()))
 
     override fun isStateful() = true
 

@@ -64,9 +64,6 @@ public final class KeyPreviewDrawParams {
         // of the background 9-patch have to cover the visible part of the background.
         mVisibleWidth = previewWidth - previewTextView.getPaddingLeft() - previewTextView.getPaddingRight();
         mVisibleHeight = previewHeight - previewTextView.getPaddingTop() - previewTextView.getPaddingBottom();
-        // The distance between the top edge of the parent key and the bottom of the visible part
-        // of the key preview background.
-        setVisibleOffset(-previewTextView.getPaddingBottom() / 2);
     }
 
     public int getVisibleWidth() {

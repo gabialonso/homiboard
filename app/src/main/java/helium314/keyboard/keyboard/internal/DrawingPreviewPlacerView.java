@@ -26,6 +26,7 @@ public final class DrawingPreviewPlacerView extends RelativeLayout {
     public DrawingPreviewPlacerView(final Context context, final AttributeSet attrs) {
         super(context, attrs);
         setWillNotDraw(false);
+        setClipChildren(false); // popups have shadows
     }
 
     public void setHardwareAcceleratedDrawingEnabled(final boolean enabled) {
