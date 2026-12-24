@@ -75,7 +75,6 @@ object Defaults {
     const val PREF_SHOW_DPAD_KEY = false
     const val PREF_VARIABLE_TOOLBAR_DIRECTION = true
     const val PREF_ADDITIONAL_SUBTYPES = ""
-    const val PREF_ENABLE_SPLIT_KEYBOARD = false
     @JvmField
     val PREF_KEYBOARD_HEIGHT_SCALE = Array(4) { DEFAULT_SIZE_SCALE }
     const val PREF_FONT_SCALE = DEFAULT_SIZE_SCALE

@@ -2,12 +2,9 @@
 package helium314.keyboard.settings.screens
 
 import android.content.Context
-import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -17,19 +14,15 @@ import helium314.keyboard.keyboard.KeyboardTheme
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
-import helium314.keyboard.latin.utils.FoldableUtils
 import helium314.keyboard.latin.utils.Theme
-import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.previewDark
 import helium314.keyboard.settings.SearchSettingsScreen
 import helium314.keyboard.settings.Setting
 import helium314.keyboard.settings.SettingsWithoutKey
-import helium314.keyboard.settings.dialogs.ThreeButtonAlertDialog
 import helium314.keyboard.settings.initPreview
 import helium314.keyboard.settings.preferences.BackgroundImagePref
 import helium314.keyboard.settings.preferences.KeyboardScalePreference
 import helium314.keyboard.settings.preferences.ListPreference
-import helium314.keyboard.settings.preferences.Preference
 import helium314.keyboard.settings.preferences.ReorderSwitchPreference
 import helium314.keyboard.settings.preferences.SliderPreference
 import helium314.keyboard.settings.preferences.SwitchPreference
@@ -49,7 +42,6 @@ fun AppearanceScreen(
             Settings.PREF_SHOW_NUMBER_ROW,
             Settings.PREF_KEYBOARD_HEIGHT_SCALE_PREFIX,
             Settings.PREF_FONT_SCALE,
-            Settings.PREF_ENABLE_SPLIT_KEYBOARD,
             R.string.settings_screen_toolbar,
             Settings.PREF_TOOLBAR_KEYS,
             Settings.PREF_PINNED_TOOLBAR_KEYS,
@@ -93,38 +85,6 @@ fun createAppearanceSettings(context: Context) = listOf(
             range = 0.5f..1.5f,
             description = { "${(100 * it).toInt()}%" }
         ) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
-    },
-    Setting(context, Settings.PREF_ENABLE_SPLIT_KEYBOARD, R.string.enable_split_keyboard) {
-        var show by remember { mutableStateOf(false) }
-        val prefAndName = listOfNotNull(
-            Settings.PREF_ENABLE_SPLIT_KEYBOARD to stringResource(R.string.button_default),
-            Settings.PREF_ENABLE_SPLIT_KEYBOARD_LANDSCAPE to stringResource(R.string.landscape),
-            if (!FoldableUtils.isFoldable) null else
-                Settings.PREF_ENABLE_SPLIT_KEYBOARD_FOLDED to stringResource(R.string.folded),
-            if (!FoldableUtils.isFoldable) null else
-                Settings.PREF_ENABLE_SPLIT_KEYBOARD_FOLDED_LANDSCAPE to stringResource(R.string.folded) + " / " + stringResource(R.string.landscape)
-        )
-        Preference(
-            name = stringResource(R.string.enable_split_keyboard),
-            onClick = { show = true },
-            description = prefAndName.filter { LocalContext.current.prefs().getBoolean(it.first, Defaults.PREF_ENABLE_SPLIT_KEYBOARD) }
-                .joinToString(", ") { it.second }.takeIf { it.isNotEmpty() }
-        )
-        if (show) {
-            ThreeButtonAlertDialog(
-                onDismissRequest = { show = false },
-                onConfirmed = {},
-                confirmButtonText = null,
-                cancelButtonText = stringResource(R.string.dialog_close),
-                content = {
-                    Column {
-                        prefAndName.forEach {
-                            SwitchPreference(name = it.second, key = it.first, default = Defaults.PREF_ENABLE_SPLIT_KEYBOARD)
-                        }
-                    }
-                }
-            )
-        }
     },
     Setting(context, Settings.PREF_SHOW_NUMBER_ROW, R.string.number_row, R.string.number_row_summary) {
         SwitchPreference(it, Defaults.PREF_SHOW_NUMBER_ROW) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }

@@ -52,7 +52,6 @@ private fun setToolbarButtonActivatedState(button: ImageButton) {
     button.isActivated = when (button.tag) {
         INCOGNITO -> button.context.prefs().getBoolean(Settings.PREF_ALWAYS_INCOGNITO_MODE, Defaults.PREF_ALWAYS_INCOGNITO_MODE)
         ONE_HANDED -> Settings.getValues().mOneHandedModeEnabled
-        SPLIT -> Settings.getValues().mIsSplitKeyboardEnabled
         AUTOCORRECT -> Settings.getValues().mAutoCorrectionEnabledPerUserSettings
         else -> true
     }
@@ -83,13 +82,6 @@ fun getCodeForToolbarKey(key: ToolbarKey) = when (key) {
     DOWN -> KeyCode.ARROW_DOWN
     WORD_LEFT -> KeyCode.WORD_LEFT
     WORD_RIGHT -> KeyCode.WORD_RIGHT
-    PAGE_UP -> KeyCode.PAGE_UP
-    PAGE_DOWN -> KeyCode.PAGE_DOWN
-    FULL_LEFT -> KeyCode.MOVE_START_OF_LINE
-    FULL_RIGHT -> KeyCode.MOVE_END_OF_LINE
-    PAGE_START -> KeyCode.MOVE_START_OF_PAGE
-    PAGE_END -> KeyCode.MOVE_END_OF_PAGE
-    SPLIT -> KeyCode.SPLIT_LAYOUT
     FLOATING -> KeyCode.TOGGLE_FLOATING_WINDOW
 }
 
@@ -107,16 +99,13 @@ fun getCodeForToolbarKeyLongClick(key: ToolbarKey) = when (key) {
     DOWN -> KeyCode.KEY_REPEAT
     WORD_LEFT -> KeyCode.KEY_REPEAT
     WORD_RIGHT -> KeyCode.KEY_REPEAT
-    PAGE_UP -> KeyCode.MOVE_START_OF_PAGE
-    PAGE_DOWN -> KeyCode.MOVE_END_OF_PAGE
     else -> KeyCode.UNSPECIFIED
 }
 
 // names need to be aligned with resources strings (using lowercase of key.name)
 enum class ToolbarKey {
-    VOICE, CLIPBOARD, NUMPAD, DPAD, UNDO, REDO, SETTINGS, SELECT_ALL, SELECT_WORD, COPY, CUT, PASTE, ONE_HANDED, FLOATING, SPLIT,
-    INCOGNITO, AUTOCORRECT, CLEAR_CLIPBOARD, CLOSE_HISTORY, EMOJI, LEFT, RIGHT, UP, DOWN, WORD_LEFT, WORD_RIGHT,
-    PAGE_UP, PAGE_DOWN, FULL_LEFT, FULL_RIGHT, PAGE_START, PAGE_END
+    VOICE, CLIPBOARD, NUMPAD, DPAD, UNDO, REDO, SETTINGS, SELECT_ALL, SELECT_WORD, COPY, CUT, PASTE, ONE_HANDED, FLOATING,
+    INCOGNITO, AUTOCORRECT, CLEAR_CLIPBOARD, CLOSE_HISTORY, EMOJI, LEFT, RIGHT, UP, DOWN, WORD_LEFT, WORD_RIGHT
 }
 
 enum class ToolbarMode {

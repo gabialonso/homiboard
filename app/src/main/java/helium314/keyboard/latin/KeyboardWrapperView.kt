@@ -80,8 +80,7 @@ class KeyboardWrapperView @JvmOverloads constructor(
                     if (abs(changePercent) < 1) return@setOnTouchListener true
                     x = motionEvent.rawX
                     val landscape = Settings.getValues().mDisplayOrientation == Configuration.ORIENTATION_LANDSCAPE
-                    val split = Settings.getValues().mIsSplitKeyboardEnabled
-                    val oldScale = Settings.readOneHandedModeScale(context.prefs(), landscape, split, FoldableUtils.isFolded)
+                    val oldScale = Settings.readOneHandedModeScale(context.prefs(), landscape, FoldableUtils.isFolded)
                     val newScale = (oldScale + changePercent / 100f).coerceAtMost(2.5f).coerceAtLeast(0.5f)
                     if (newScale == oldScale) return@setOnTouchListener true
                     Settings.getInstance().writeOneHandedModeScale(newScale)

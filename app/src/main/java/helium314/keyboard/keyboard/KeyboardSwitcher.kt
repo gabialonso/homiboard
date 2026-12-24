@@ -357,17 +357,6 @@ class KeyboardSwitcher private constructor() {
         reloadKeyboard()
     }
 
-    fun toggleSplitKeyboardMode() {
-        val settings = Settings.getInstance()
-        settings.writeSplitKeyboardEnabled(
-            !settings.current.mIsSplitKeyboardEnabled,
-            currentOrientation == Configuration.ORIENTATION_LANDSCAPE,
-            isFolded
-        )
-        setOneHandedModeEnabled(settings.current.mOneHandedModeEnabled, true)
-        reloadKeyboard()
-    }
-
     fun reloadKeyboard() {
         if (inputView == null) return
         emojiPalettes?.clearKeyboardCache()

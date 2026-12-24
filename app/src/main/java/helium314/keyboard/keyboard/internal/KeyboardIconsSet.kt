@@ -136,13 +136,6 @@ class KeyboardIconsSet private constructor() {
                     ToolbarKey.DOWN -> R.drawable.ic_dpad_down_rounded
                     ToolbarKey.WORD_LEFT -> R.drawable.ic_word_left_rounded
                     ToolbarKey.WORD_RIGHT -> R.drawable.ic_word_right_rounded
-                    ToolbarKey.PAGE_UP -> R.drawable.ic_page_up_rounded
-                    ToolbarKey.PAGE_DOWN -> R.drawable.ic_page_down_rounded
-                    ToolbarKey.FULL_LEFT -> R.drawable.ic_to_start_rounded
-                    ToolbarKey.FULL_RIGHT -> R.drawable.ic_to_end_rounded
-                    ToolbarKey.PAGE_START -> R.drawable.ic_page_start_rounded
-                    ToolbarKey.PAGE_END -> R.drawable.ic_page_end_rounded
-                    ToolbarKey.SPLIT -> R.drawable.ic_ime_switcher
                 })
             }
         } }

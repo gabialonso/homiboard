@@ -221,7 +221,6 @@ public final class Constants {
             case CODE_SPACE -> "space";
             case KeyCode.TOGGLE_ONE_HANDED_MODE -> "toggleOneHandedMode";
             case KeyCode.SWITCH_ONE_HANDED_MODE -> "switchOneHandedMode";
-            case KeyCode.SPLIT_LAYOUT -> "splitLayout";
             case KeyCode.NUMPAD -> "numpad";
             case KeyCode.DPAD -> "dpad";
             case KeyCode.EMOJI_SEARCH -> "emojiSearch";
