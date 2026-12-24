@@ -5,7 +5,7 @@
 First beta.
 
 - Glass keyboard panel with blur, in light and dark.
-- Spanish and English at the same time, with autocorrection, including missed spaces.
+- Spanish and English at the same time, with autocorrection, including missed spaces, in any text field except passwords, email and web addresses.
 - Toolbar, clipboard history, emojis, one-handed, floating and split modes.
 - Settings, dialogs and menus in the style of the system.
 - No Internet permission and no launcher icon.

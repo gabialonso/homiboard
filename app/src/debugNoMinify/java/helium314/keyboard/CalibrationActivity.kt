@@ -35,6 +35,7 @@ class CalibrationActivity : Activity() {
         }
         view.background = null
         view.isCursorVisible = false
+        if (intent.getBooleanExtra("single", false)) view.setSingleLine() // a field that does not ask for autocorrection
         setContentView(view)
         if (intent.getBooleanExtra("keyboard", false)) view.requestFocus() else view.isFocusable = false
         if (intent.getBooleanExtra("keyboard", false))
