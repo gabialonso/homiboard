@@ -65,6 +65,8 @@ class ParserTest {
         val codes = keyboard.sortedKeys.filterNot { it.isSpacer }
             .flatMap { key -> listOf(key.label to key.code) + key.popupKeys.orEmpty().map { it.mLabel to it.mCode } }
         assertEquals(emptyList(), codes.filter { it.second == KeyCode.MULTIPLE_CODE_POINTS }.map { it.first })
+        fun center(code: Int) = keyboard.sortedKeys.single { it.code == code }.let { it.x + it.width / 2 }
+        assertEquals(center(KeyCode.ARROW_DOWN).toDouble(), center(KeyCode.ARROW_UP).toDouble(), 2.0) // the cross stays aligned
     }
 
     @Test fun simpleParser() {
