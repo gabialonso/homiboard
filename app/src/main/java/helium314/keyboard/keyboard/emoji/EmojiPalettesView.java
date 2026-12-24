@@ -27,6 +27,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.widget.ViewPager2;
 
 import helium314.keyboard.event.HapticEvent;
+import helium314.keyboard.design.Tokens;
 import helium314.keyboard.keyboard.Key;
 import helium314.keyboard.keyboard.Keyboard;
 import helium314.keyboard.keyboard.KeyboardActionListener;
@@ -169,16 +170,6 @@ public final class EmojiPalettesView extends LinearLayout
                 return;
             }
 
-            final int offset = recyclerView.computeVerticalScrollOffset();
-            final int extent = recyclerView.computeVerticalScrollExtent();
-            final int range = recyclerView.computeVerticalScrollRange();
-            final float percentage = offset / (float) (range - extent);
-
-            final int currentCategorySize = mEmojiCategory.getCurrentCategoryPageCount();
-            final int a = (int) (percentage * currentCategorySize);
-            final float b = percentage * currentCategorySize - a;
-            mEmojiCategoryPageIndicatorView.setCategoryPageId(currentCategorySize, a, b);
-
             LinearLayoutManager layoutManager = (LinearLayoutManager) recyclerView.getLayoutManager();
             final int firstCompleteVisibleBoard = layoutManager.findFirstCompletelyVisibleItemPosition();
             final int firstVisibleBoard = layoutManager.findFirstVisibleItemPosition();
@@ -193,7 +184,6 @@ public final class EmojiPalettesView extends LinearLayout
     private final Colors mColors;
     private final EmojiLayoutParams mEmojiLayoutParams;
     private LinearLayout mTabStrip;
-    private EmojiCategoryPageIndicatorView mEmojiCategoryPageIndicatorView;
     private KeyboardActionListener mKeyboardActionListener = KeyboardActionListener.EMPTY_LISTENER;
     private final EmojiCategory mEmojiCategory;
     private ViewPager2 mPager;
@@ -228,7 +218,6 @@ public final class EmojiPalettesView extends LinearLayout
                 + getPaddingLeft() + getPaddingRight();
         final int height = ResourceUtils.getSecondaryKeyboardHeight(res, Settings.getValues())
                 + getPaddingTop() + getPaddingBottom();
-        mEmojiCategoryPageIndicatorView.mWidth = width;
         setMeasuredDimension(width, height);
     }
 
@@ -236,7 +225,9 @@ public final class EmojiPalettesView extends LinearLayout
         final ImageView iconView = new ImageView(getContext());
         mColors.setBackground(iconView, ColorType.STRIP_BACKGROUND);
         mColors.setColor(iconView, ColorType.EMOJI_CATEGORY);
-        iconView.setScaleType(ImageView.ScaleType.CENTER);
+        iconView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        final int padding = (int) (Tokens.SPACE_EMOJI_TAB_PADDING_DP * getResources().getDisplayMetrics().density);
+        iconView.setPadding(0, padding, 0, padding);
         iconView.setImageResource(mEmojiCategory.getCategoryTabIcon(category));
         iconView.setContentDescription(mEmojiCategory.getAccessibilityDescription(category));
         iconView.setTag(category);
@@ -267,10 +258,7 @@ public final class EmojiPalettesView extends LinearLayout
         mPager = findViewById(R.id.emoji_pager);
         mPager.setAdapter(new PagerAdapter(mPager));
         mEmojiLayoutParams.setEmojiListProperties(mPager);
-        mEmojiCategoryPageIndicatorView = findViewById(R.id.emoji_category_page_id_view);
-        mEmojiLayoutParams.setCategoryPageIdViewProperties(mEmojiCategoryPageIndicatorView);
         setCurrentCategory(mEmojiCategory.getCurrentCategory(), true);
-        mEmojiCategoryPageIndicatorView.setColors(mColors.get(ColorType.EMOJI_CATEGORY_SELECTED), mColors.get(ColorType.STRIP_BACKGROUND));
         initialized = true;
     }
 
@@ -286,7 +274,6 @@ public final class EmojiPalettesView extends LinearLayout
             AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, this, HapticEvent.KEY_PRESS);
             if (category != mEmojiCategory.getCurrentCategory()) {
                 setCurrentCategory(category, false);
-                updateEmojiCategoryPageIdView();
             }
         }
     }
@@ -407,13 +394,6 @@ public final class EmojiPalettesView extends LinearLayout
                 (int) rightPadding,
                 mPager.getPaddingBottom()
         );
-        mEmojiCategoryPageIndicatorView.setPadding(
-                (int) leftPadding,
-                mEmojiCategoryPageIndicatorView.getPaddingTop(),
-                (int) rightPadding,
-                mEmojiCategoryPageIndicatorView.getPaddingBottom()
-        );
-        // setting width does not do anything, so we have some workaround in EmojiCategoryPageIndicatorView
     }
 
     public void stopEmojiPalettes() {
@@ -427,15 +407,6 @@ public final class EmojiPalettesView extends LinearLayout
 
     public void setKeyboardActionListener(final KeyboardActionListener listener) {
         mKeyboardActionListener = listener;
-    }
-
-    private void updateEmojiCategoryPageIdView() {
-        if (mEmojiCategoryPageIndicatorView == null) {
-            return;
-        }
-        mEmojiCategoryPageIndicatorView.setCategoryPageId(
-                mEmojiCategory.getCurrentCategoryPageCount(),
-                mEmojiCategory.getCurrentCategoryPageId(), 0.0f);
     }
 
     private void setCurrentCategory(EmojiCategory.Category category, boolean initial) {

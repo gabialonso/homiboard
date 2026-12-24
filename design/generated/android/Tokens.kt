@@ -50,6 +50,8 @@ object Tokens {
     const val SIZE_TAB_BAR_HEIGHT_DP = 53.8f
     const val SIZE_TAB_ICON_DP = 27.7f
     const val SIZE_VOICE_BUTTON_DP = 34.5f
+    const val SPACE_EMOJI_TAB_PADDING_DP = 13f
+    const val SPACE_PANEL_GAP_DP = 10f
     const val SPACE_TAB_BAR_MARGIN_DP = 23.7f
     const val SPACE_TAB_PADDING_DP = 3f
     const val SPACE_TAB_OVERLAP_DP = 9.8f

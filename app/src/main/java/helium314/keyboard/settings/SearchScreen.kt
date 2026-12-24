@@ -3,6 +3,14 @@ package helium314.keyboard.settings
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -31,9 +39,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldColors
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -185,8 +190,13 @@ fun <T: Any?> SearchScreen(
                                 }
                     }
                     val colors = TopAppBarDefaults.topAppBarColors(scrolledContainerColor = MaterialTheme.colorScheme.background)
-                    if (showSearch) // no space for a large title above the keyboard
-                        TopAppBar(title, navigationIcon = navigationIcon, actions = actions, windowInsets = WindowInsets(0), colors = colors)
+                    if (showSearch) TopAppBar(
+                        title = { SearchField(searchText) { searchText = it } },
+                        navigationIcon = navigationIcon,
+                        expandedHeight = 64.dp,
+                        windowInsets = WindowInsets(0),
+                        colors = colors
+                    )
                     else LargeTopAppBar(
                         title = {
                             // aligned with the text in cards, except next to the back button
@@ -201,18 +211,6 @@ fun <T: Any?> SearchScreen(
                         windowInsets = WindowInsets(0),
                         colors = colors,
                         scrollBehavior = scrollBehavior
-                    )
-                    ExpandableSearchField(
-                        expanded = showSearch,
-                        onDismiss = { setShowSearch(false) },
-                        search = searchText,
-                        onSearchChange = { searchText = it },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        colors = TextFieldDefaults.colors(
-                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer
-                        )
                     )
                 }
             }
@@ -239,36 +237,35 @@ fun <T: Any?> SearchScreen(
     }
 }
 
-// from StreetComplete
-/** Expandable text field that can be dismissed and requests focus when it is expanded */
+/** Text field inside the top bar that requests focus when it appears. */
 @Composable
-fun ExpandableSearchField(
-    expanded: Boolean,
-    onDismiss: () -> Unit,
-    search: TextFieldValue,
-    onSearchChange: (TextFieldValue) -> Unit,
-    modifier: Modifier = Modifier,
-    colors: TextFieldColors = TextFieldDefaults.colors(),
-) {
+private fun SearchField(search: TextFieldValue, onSearchChange: (TextFieldValue) -> Unit) {
     val focusRequester = remember { FocusRequester() }
-
-    LaunchedEffect(expanded) {
-        if (expanded) focusRequester.requestFocus()
-    }
-    AnimatedVisibility(visible = expanded, modifier = Modifier.fillMaxWidth()) {
-        TextField(
-            value = search,
-            onValueChange = onSearchChange,
-            modifier = modifier.focusRequester(focusRequester),
-            leadingIcon = { SearchIcon() },
-            trailingIcon = { IconButton(onClick = {
-                if (search.text.isBlank()) onDismiss()
-                else onSearchChange(TextFieldValue())
-            }) { CloseIcon(android.R.string.cancel) } },
-            singleLine = true,
-            colors = colors,
-            textStyle = contentTextDirectionStyle,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search)
-        )
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    val colors = MaterialTheme.colorScheme
+    val style = MaterialTheme.typography.bodyLarge
+    BasicTextField(
+        value = search,
+        onValueChange = onSearchChange,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(end = Tokens.SPACE_CARD_MARGIN_DP.dp)
+            .focusRequester(focusRequester),
+        singleLine = true,
+        textStyle = style.merge(contentTextDirectionStyle).copy(color = colors.onSurface),
+        cursorBrush = SolidColor(colors.primary),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search)
+    ) { textField ->
+        Row(
+            Modifier.height(44.dp).clip(CircleShape).background(colors.surfaceContainer).padding(start = Tokens.SPACE_CARD_PADDING_DP.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(Modifier.weight(1f)) {
+                if (search.text.isEmpty()) Text(stringResource(R.string.label_search_key), style = style, color = colors.onSurfaceVariant)
+                textField()
+            }
+            if (search.text.isNotEmpty())
+                IconButton({ onSearchChange(TextFieldValue()) }) { CloseIcon(R.string.delete) }
+        }
     }
 }

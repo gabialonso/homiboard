@@ -21,6 +21,7 @@
     <LinearLayout
         android:id="@+id/emoji_tab_strip"
         android:orientation="horizontal"
+        android:paddingHorizontal="8dp"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         style="?attr/suggestionStripViewStyle" />

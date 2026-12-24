@@ -710,8 +710,10 @@ class GlassColors private constructor(
             // the action key has a solid color, the others let the panel through
             val top = if (color == ACTION_KEY_BACKGROUND || color == ACTION_KEY_POPUP_KEYS_BACKGROUND || Color.alpha(bottom) == 0) bottom
                 else withAlpha(bottom, if (isNight) Tokens.EFFECT_GLASS_KEY_ALPHA_TOP_DARK else Tokens.EFFECT_GLASS_KEY_ALPHA_TOP_LIGHT)
+            // light glass has bright edges, but around a solid color they would be an outline
+            val darkRim = isNight || Color.alpha(top) == 255
             GlassKeyDrawable(top, bottom, pressedOverlay(isNight),
-                createRim(Tokens.SHAPE_RADIUS_KEY_DP * density, density), createRim(Float.MAX_VALUE, density))
+                GlassRim.create(Tokens.SHAPE_RADIUS_KEY_DP * density, density, darkRim), GlassRim.create(Float.MAX_VALUE, density, darkRim))
         }
         else -> super.selectAndColorDrawable(attr, color)
     }

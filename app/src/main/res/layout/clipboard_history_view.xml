@@ -30,6 +30,8 @@
             android:id="@+id/clipboard_list"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:requiresFadingEdge="vertical"
+            android:fadingEdgeLength="24dp"
             android:orientation="vertical"/>
 
     </FrameLayout>
