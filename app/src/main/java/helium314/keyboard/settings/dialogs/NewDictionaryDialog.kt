@@ -4,7 +4,6 @@ package helium314.keyboard.settings.dialogs
 import android.content.Intent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -101,20 +100,18 @@ fun NewDictionaryDialog(
                     }
                     if (locale.script() != dictLocale.script()) {
                         // whatever, still allow it if the user wants
-                        HorizontalDivider()
                         Text(
                             stringResource(R.string.dictionary_file_wrong_script),
                             color = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.padding(bottom = 8.dp, top = 4.dp)
+                            modifier = Modifier.padding(bottom = 8.dp, top = 12.dp)
                         )
                     }
                     if (dictFile.exists()) {
                         val oldInfo = DictionaryInfoUtils.getDictionaryFileHeaderOrNull(dictFile)?.info(LocalConfiguration.current.locale())
-                        HorizontalDivider()
                         Text(
                             stringResource(R.string.replace_dictionary_message, type, oldInfo ?: "(no info)", info),
                             color = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.padding(top = 4.dp)
+                            modifier = Modifier.padding(top = 12.dp)
                         )
                     }
                 }
