@@ -2,84 +2,87 @@
 package helium314.keyboard.latin.glass
 
 import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Outline
+import android.graphics.Paint
+import android.graphics.Shader
 import android.graphics.drawable.GradientDrawable
-import android.os.PowerManager
 import android.util.AttributeSet
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.view.WindowInsets
+import androidx.core.graphics.ColorUtils
 import helium314.keyboard.latin.common.GlassColors
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.Log
 
 /**
- * The sheet behind the keyboard when using the glass theme. It is separate from the views showing keys, so that
- * drawing a pressed key does not involve the glass.
+ * The sheet behind the keyboard when using the glass theme. HyperOS reserves its own glass material for selected apps,
+ * so this imitates it: tint, sheen and a lit edge on top of the system blur (see [BlurWindow]).
+ * It is separate from the views showing keys, so it is not drawn again when a key is pressed.
  */
 class GlassPanelView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
-    enum class Level { GLASS, BLUR, SOLID }
-
     private val density = resources.displayMetrics.density
     private val radius = CORNER_RADIUS_DP * density
-    private val shape = GradientDrawable().apply {
-        cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
+    private val sheet = GradientDrawable()
+    private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = density
     }
-    private var level: Level? = null
-    private var appliedNight = false
-    private var appliedSaving = false
+    private var blurWindow: BlurWindow? = null
+    private var applied: Pair<Boolean, Boolean>? = null // night, blur
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-        background = shape
+        background = sheet
         clipToOutline = true
         outlineProvider = object : ViewOutlineProvider() {
-            // only the top corners are rounded, so move the bottom ones out of the view
             override fun getOutline(view: View, outline: Outline) =
-                outline.setRoundRect(0, 0, view.width, view.height + radius.toInt(), radius)
+                outline.setRoundRect(0, 0, view.width, view.height + hiddenHeight(), radius)
         }
     }
 
-    /** Selects the best available material. Cheap if nothing changed, so it can be called whenever the window is shown. */
+    /** Updates the material. Cheap if nothing changed, so it can be called whenever the window is shown. */
     fun refresh() {
         val colors = Settings.getValues()?.mColors as? GlassColors
         if (colors == null) {
-            if (level != null) HyperGlass.clear(this)
-            level = null
+            clear()
             visibility = GONE
             return
         }
         visibility = VISIBLE
         if (!isAttachedToWindow) return
-        val saving = context.getSystemService(PowerManager::class.java).isPowerSaveMode
-        if (level != null && appliedNight == colors.isNight && appliedSaving == saving) return
+        // the system disables blur for saving power, on user request, and when the device is too hot
+        val blur = BlurWindow.isAvailable(this)
+        if (applied == colors.isNight to blur) return
 
-        if (level != null) HyperGlass.clear(this)
-        val newLevel = when {
-            saving -> Level.SOLID
-            HyperGlass.applyGlass(this, colors.isNight) -> Level.GLASS
-            HyperGlass.applyBlur(this, (BLUR_RADIUS_DP * density).toInt()) -> Level.BLUR
-            else -> Level.SOLID
+        clear()
+        val color = if (blur) colors.panelTint else colors.panelColor
+        sheet.colors = intArrayOf(ColorUtils.compositeColors(colors.panelSheen, color), color, color)
+        edge.shader = LinearGradient(0f, 0f, 0f, 2 * radius, colors.panelEdge, Color.TRANSPARENT, Shader.TileMode.CLAMP)
+        invalidate()
+        if (blur) {
+            blurWindow = BlurWindow(this, radius, (BLUR_RADIUS_DP * density).toInt())
+            updateBlurWindow()
         }
-        // the glass is drawn in the shape of the background, so it must stay even if it's transparent
-        shape.setColor(colors.panelColor)
-        shape.alpha = when (newLevel) {
-            Level.GLASS -> 0
-            Level.BLUR -> BLUR_TINT_ALPHA
-            Level.SOLID -> 255
-        }
-        level = newLevel
-        appliedNight = colors.isNight
-        appliedSaving = saving
-        Log.i(TAG, "using $newLevel, night: $appliedNight, power saving: $saving")
+        applied = colors.isNight to blur
+        Log.i(TAG, "night: ${colors.isNight}, blur: $blur")
     }
 
     /** Places the panel behind [keyboard], extended below the navigation bar unless the keyboard is floating. */
     fun layoutBehind(keyboard: View) {
-        val navigationBar = if (Settings.getValues().mIsFloatingKeyboard) 0
+        val navigationBar = if (isFloating()) 0
             else rootWindowInsets?.getInsets(WindowInsets.Type.navigationBars())?.bottom ?: 0
         layout(keyboard.left, keyboard.top, keyboard.right, keyboard.bottom + navigationBar)
+        if (blurWindow != null) post { updateBlurWindow() } // our parents are not positioned yet
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val inset = edge.strokeWidth / 2
+        canvas.drawRoundRect(inset, inset, width - inset, height + hiddenHeight() - inset, radius - inset, radius - inset, edge)
     }
 
     override fun onAttachedToWindow() {
@@ -95,15 +98,28 @@ class GlassPanelView(context: Context, attrs: AttributeSet?) : View(context, att
     }
 
     override fun onDetachedFromWindow() {
-        if (level != null) HyperGlass.clear(this)
-        level = null
+        clear()
         super.onDetachedFromWindow()
+    }
+
+    // The bottom corners are only visible when floating. Otherwise they are moved out of the view.
+    private fun hiddenHeight() = if (isFloating()) 0 else radius.toInt()
+
+    private fun isFloating() = Settings.getValues()?.mIsFloatingKeyboard == true
+
+    private fun updateBlurWindow() {
+        blurWindow?.update(hiddenHeight())
+    }
+
+    private fun clear() {
+        blurWindow?.dismiss()
+        blurWindow = null
+        applied = null
     }
 
     companion object {
         private const val TAG = "GlassPanelView"
         private const val CORNER_RADIUS_DP = 28f
         private const val BLUR_RADIUS_DP = 40f
-        private const val BLUR_TINT_ALPHA = 0xB0
     }
 }

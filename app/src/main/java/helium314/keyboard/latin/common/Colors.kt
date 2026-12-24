@@ -628,6 +628,15 @@ class GlassColors private constructor(
     /** opaque color of the panel, for when the glass is not available */
     val panelColor = getPanelColor(isNight)
 
+    /** color of the panel on top of the blurred app, must be dense enough for reading keys on any app */
+    val panelTint = ColorUtils.setAlphaComponent(panelColor, 0xC0)
+
+    /** light reflected by the upper part of the panel */
+    val panelSheen = if (isNight) 0x0FFFFFFF else 0x40FFFFFF
+
+    /** light caught by the upper edge of the panel */
+    val panelEdge = if (isNight) 0x59FFFFFF else 0xE6FFFFFF.toInt()
+
     override fun haveColorsChanged(context: Context) = accent != getAccent(context, isNight)
 
     override fun setColor(drawable: Drawable, color: ColorType) {
@@ -676,8 +685,8 @@ class GlassColors private constructor(
             val accent = getAccent(context, isNight)
             val text = if (isNight) Color.WHITE else 0xFF111111.toInt()
             val hint = ColorUtils.setAlphaComponent(text, 0xB0)
-            val key = if (isNight) 0x33FFFFFF else 0xB3FFFFFF.toInt()
-            val functionalKey = if (isNight) 0x1AFFFFFF else 0x66FFFFFF
+            val key = if (isNight) 0x26FFFFFF else 0xB3FFFFFF.toInt()
+            val functionalKey = if (isNight) 0x12FFFFFF else 0x66FFFFFF
             // these are shown in separate windows or on top of keys, so there is no glass behind them
             val popup = if (isNight) 0xFF343436.toInt() else 0xFFFAFAFB.toInt()
             val onAccent = if (isBrightColor(accent)) Color.BLACK else Color.WHITE
@@ -687,7 +696,8 @@ class GlassColors private constructor(
                     KEY_BACKGROUND -> if (hasKeyBorders) key else Color.TRANSPARENT
                     FUNCTIONAL_KEY_BACKGROUND -> if (hasKeyBorders) functionalKey else Color.TRANSPARENT
                     SPACE_BAR_BACKGROUND, CLIPBOARD_SUGGESTION_BACKGROUND -> key
-                    EMOJI_SEARCH_BACKGROUND, TOOL_BAR_EXPAND_KEY_BACKGROUND -> functionalKey
+                    EMOJI_SEARCH_BACKGROUND -> functionalKey
+                    TOOL_BAR_EXPAND_KEY_BACKGROUND -> Color.TRANSPARENT
                     ACTION_KEY_BACKGROUND, ACTION_KEY_POPUP_KEYS_BACKGROUND, GESTURE_TRAIL, EMOJI_CATEGORY_SELECTED,
                         CLIPBOARD_PIN, TOOL_BAR_KEY_ENABLED_BACKGROUND -> accent
                     ACTION_KEY_ICON -> onAccent

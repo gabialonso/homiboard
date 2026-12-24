@@ -1,12 +1,12 @@
 # Homiboard
 
-Teclado para Android pensado para HyperOS 4: cristal del propio sistema, ligero y sin conexión.
+Teclado para Android pensado para HyperOS 4: aspecto de cristal como el del sistema, ligero y sin conexión.
 
 > En desarrollo. Todavía no hay versiones para descargar.
 
 ## Objetivos
 
-- Panel con el material de cristal de HyperOS 4, y desenfoque estándar o color sólido donde no esté disponible.
+- Panel de cristal inspirado en HyperOS 4: desenfoque del sistema con tinte, brillo y borde de luz. Color sólido cuando el sistema desactiva el desenfoque.
 - Español e inglés a la vez, con autocorrección y aprendizaje en el dispositivo.
 - Escritura por deslizamiento con un motor abierto, sin bibliotecas propietarias.
 - Dictado con el reconocedor del sistema.

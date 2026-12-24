@@ -7,6 +7,7 @@ import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.widget.FrameLayout
 import androidx.core.content.edit
+import androidx.core.graphics.ColorUtils
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.KeyboardTheme
 import helium314.keyboard.latin.InputView
@@ -25,6 +26,7 @@ import org.robolectric.shadows.ShadowLooper
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** There is no HyperOS here, so this is about the fallback, which must never leave keys without a background. */
 @RunWith(RobolectricTestRunner::class)
@@ -37,15 +39,13 @@ class GlassThemeTest {
 
     @Test fun panelIsOpaqueWithoutSystemGlass() {
         val panel = showKeyboard()
-        assertEquals(View.VISIBLE, panel.visibility)
-        assertEquals(255, (panel.background as GradientDrawable).alpha)
+        assertOpaque(panel)
     }
 
     @Test fun floatingKeyboardHasPanel() {
         setFloatingKeyboardEnabled(latinIME, true)
         val panel = showKeyboard()
-        assertEquals(View.VISIBLE, panel.visibility)
-        assertEquals(255, (panel.background as GradientDrawable).alpha)
+        assertOpaque(panel)
     }
 
     @Test fun otherThemesHaveNoPanel() {
@@ -57,6 +57,23 @@ class GlassThemeTest {
         latinIME.prefs().edit { putBoolean(Settings.PREF_THEME_KEY_BORDERS, false) }
         val colors = KeyboardTheme.getColorsForCurrentTheme(latinIME) as GlassColors
         assertEquals(0, Color.alpha(colors.get(ColorType.KEY_BACKGROUND)))
+    }
+
+    @Test fun textIsReadableOnAnyApp() {
+        for (night in listOf(true, false)) for (app in listOf(Color.BLACK, Color.WHITE)) {
+            val colors = GlassColors.create(latinIME, KeyboardTheme.STYLE_ROUNDED, true, night)
+            val panel = ColorUtils.compositeColors(colors.panelTint, app)
+            for (type in listOf(ColorType.KEY_BACKGROUND, ColorType.FUNCTIONAL_KEY_BACKGROUND, ColorType.STRIP_BACKGROUND)) {
+                val background = ColorUtils.compositeColors(colors.get(type), panel)
+                val contrast = ColorUtils.calculateContrast(colors.get(ColorType.KEY_TEXT), background)
+                assertTrue(contrast >= 4.5, "$type has contrast $contrast, night: $night, app: ${Integer.toHexString(app)}")
+            }
+        }
+    }
+
+    private fun assertOpaque(panel: View) {
+        assertEquals(View.VISIBLE, panel.visibility)
+        (panel.background as GradientDrawable).colors!!.forEach { assertEquals(255, Color.alpha(it)) }
     }
 
     private fun showKeyboard(): View {
