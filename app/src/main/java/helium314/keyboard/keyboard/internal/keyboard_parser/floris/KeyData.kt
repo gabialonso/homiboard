@@ -299,8 +299,6 @@ class CharWidthSelector(
 ) : AbstractKeyData {
     override fun compute(params: KeyboardParams, isPopup: Boolean): KeyData? {
         throw UnsupportedOperationException("char_width_selector not (yet) supported")
-//        val data = if (params.halfWidth) { half } else { full }
-//        return data?.compute(params)
     }
 
     override fun asString(isForDisplay: Boolean): String {
@@ -332,8 +330,6 @@ class KanaSelector(
 ) : AbstractKeyData {
     override fun compute(params: KeyboardParams, isPopup: Boolean): KeyData? {
         throw UnsupportedOperationException("kana_selector not (yet) supported")
-//        val data = if (evaluator.state.isKanaKata) { kata } else { hira }
-//        return data.compute(evaluator)
     }
 
     override fun asString(isForDisplay: Boolean): String {

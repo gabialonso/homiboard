@@ -17,8 +17,6 @@ data class TextAtCursor(val text: CharSequence, val cursorPosition: Int) {
         SpannableStringUtils.concatWithNonParagraphSuggestionSpansOnly(before, after),
         before.length
     )
-    // todo: add caching if actually useful (needs equals & hashcode for S&P iterator, based on locale)
-//    val cache = SimpleArrayMap<WordBreakIterator, WordAtCursor>(4)
 
     fun getWordAtCursor(spacingAndPunctuations: SpacingAndPunctuations) =
         getWordAtCursor(WordBreakIterator.getForSpacingAndPunctuations(spacingAndPunctuations))

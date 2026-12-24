@@ -14,8 +14,6 @@ import android.util.LruCache;
 public class DictionaryFacilitatorProvider {
     public static DictionaryFacilitator getDictionaryFacilitator(boolean isNeededForSpellChecking) {
         DictionaryFacilitator facilitator = new DictionaryFacilitatorImpl();
-//        if (isNeededForSpellChecking)
-//            facilitator.setValidSpellingWordReadCache(new LruCache<>(200));
         return facilitator;
     }
 }
