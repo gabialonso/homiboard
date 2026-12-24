@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard
 
+import android.animation.ValueAnimator
 import android.graphics.drawable.ColorDrawable
 import android.widget.EditText
 import android.graphics.Outline
@@ -41,9 +42,11 @@ import helium314.keyboard.latin.suggestions.MoreSuggestionsView
 import helium314.keyboard.latin.suggestions.SuggestionStripView
 import helium314.keyboard.latin.utils.ToolbarKey
 import helium314.keyboard.latin.utils.prefs
+import java.util.concurrent.TimeUnit
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.junit.runner.RunWith
@@ -54,6 +57,7 @@ import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowLooper
 import org.robolectric.shadows.ShadowSystemProperties
+import org.robolectric.util.ReflectionHelpers
 
 /** There is no blur in most of these tests, so they are about the fallback, which must never leave keys without a background. */
 @RunWith(RobolectricTestRunner::class)
@@ -165,6 +169,67 @@ class GlassThemeTest {
         measure(View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(150, View.MeasureSpec.EXACTLY))
         layout(0, 0, 1000, 150)
+    }
+
+    @Test fun lightOfAPressedKeySpreadsToItsNeighbors() {
+        val keyboard = KeyboardPixels()
+        val before = keyboard.besideG() to keyboard.farFromG()
+        keyboard.press()
+        assertNotEquals(before.first, keyboard.besideG(), "no light on the key next to the pressed one")
+        assertEquals(before.second, keyboard.farFromG(), "light reaches too far")
+        keyboard.release()
+        assertEquals(before.first, keyboard.besideG(), "light stays after release")
+    }
+
+    @Test fun lightDoesNotSpreadWithoutAnimations() {
+        val setScale = { scale: Float -> ReflectionHelpers.callStaticMethod<Unit>(ValueAnimator::class.java, "setDurationScale",
+            ReflectionHelpers.ClassParameter.from(Float::class.javaPrimitiveType, scale)) }
+        setScale(0f)
+        try {
+            val keyboard = KeyboardPixels()
+            val before = keyboard.besideG()
+            keyboard.press()
+            assertEquals(before, keyboard.besideG())
+        } finally {
+            setScale(1f)
+        }
+    }
+
+    /** Looks at pixels of the letters around "g" */
+    private inner class KeyboardPixels {
+        private val view = run {
+            showKeyboard()
+            KeyboardSwitcher.getInstance().loadKeyboard(EditorInfo(), Settings.getValues(), 0, null, null)
+            ShadowLooper.idleMainLooper()
+            KeyboardSwitcher.getInstance().mainKeyboardView!!.apply {
+                measure(View.MeasureSpec.makeMeasureSpec(keyboard!!.mOccupiedWidth, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(keyboard!!.mOccupiedHeight, View.MeasureSpec.EXACTLY))
+                layout(0, 0, measuredWidth, measuredHeight)
+            }
+        }
+        private val g = key('g')
+
+        private fun key(letter: Char) = view.keyboard!!.sortedKeys.single { it.code == letter.code }
+
+        // the right edge of the key, where there is no label
+        private fun pixel(key: Key): Int {
+            val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+            view.draw(Canvas(bitmap))
+            return bitmap.getPixel(view.paddingLeft + key.drawX + key.drawWidth - 3, view.paddingTop + key.y + key.height / 2)
+        }
+
+        fun besideG() = pixel(key('f'))
+        fun farFromG() = pixel(key('s'))
+
+        fun press() {
+            view.onKeyPressed(g, false)
+            ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS)
+        }
+
+        fun release() {
+            view.onKeyReleased(g, false)
+            ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS)
+        }
     }
 
     @Test fun toolbarKeysAreSpacedEvenly() {

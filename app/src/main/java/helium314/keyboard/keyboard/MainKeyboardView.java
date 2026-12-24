@@ -94,6 +94,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
     private final ObjectAnimator mAltCodeKeyWhileTypingFadeinAnimator;
 
     // Drawing preview placer view
+    private final KeyLight mKeyLight = new KeyLight(this);
     private final DrawingPreviewPlacerView mDrawingPreviewPlacerView;
     private final int[] mOriginCoords = CoordinateUtils.newInstance();
     private final GestureFloatingTextDrawingPreview mGestureFloatingTextDrawingPreview;
@@ -301,6 +302,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
      */
     @Override
     public void setKeyboard(@NonNull final Keyboard keyboard) {
+        mKeyLight.releaseAll();
         // Remove any pending messages, except dismissing preview and key repeat.
         mTimerHandler.cancelLongPressTimers();
         super.setKeyboard(keyboard);
@@ -359,6 +361,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
     public void onKeyPressed(@NonNull final Key key, final boolean withPreview) {
         key.onPressed();
         invalidateKey(key);
+        mKeyLight.press(key);
 
         final Keyboard keyboard = getKeyboard();
         if (keyboard == null) {
@@ -387,6 +390,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
     public void onKeyReleased(@NonNull final Key key, final boolean withAnimation) {
         key.onReleased();
         invalidateKey(key);
+        mKeyLight.release(key);
         if (key.hasPreview()) {
             if (withAnimation) {
                 dismissKeyPreview(key);

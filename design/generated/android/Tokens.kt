@@ -29,6 +29,7 @@ object Tokens {
     const val EFFECT_GLASS_KEY_ALPHA_TOP_DARK = 0.113f
     const val EFFECT_GLASS_KEY_ALPHA_BOTTOM_LIGHT = 0.95f
     const val EFFECT_GLASS_KEY_ALPHA_BOTTOM_DARK = 0.143f
+    const val EFFECT_GLASS_PRESS_SPREAD = 1f
     val EFFECT_GLASS_RIM_ALPHA_LIGHT = floatArrayOf(0.5f, 0.342f, 0.361f, 0.488f, 0.5f, 0.5f, 0.496f, 0.341f, 0.339f, 0.488f, 0.5f, 0.5f)
     val EFFECT_GLASS_RIM_ALPHA_DARK = floatArrayOf(0.084f, 0.015f, 0.014f, 0.064f, 0.129f, 0.128f, 0.062f, 0.059f, 0.059f, 0.08f, 0.158f, 0.167f)
     const val EFFECT_GLASS_RIM_WIDTH_DP = 2f
