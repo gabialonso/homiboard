@@ -77,6 +77,14 @@ class GlassThemeTest {
         assertFalse(ShadowDialog.getLatestDialog().isShowing)
     }
 
+    @Test fun actionKeyIsReadable() {
+        for (night in listOf(true, false)) {
+            val colors = GlassColors.create(latinIME, KeyboardTheme.STYLE_ROUNDED, true, night)
+            val contrast = ColorUtils.calculateContrast(colors.get(ColorType.ACTION_KEY_ICON), colors.get(ColorType.ACTION_KEY_BACKGROUND))
+            assertTrue(contrast >= 4.5, "contrast $contrast, night: $night")
+        }
+    }
+
     @Test fun textIsReadableOnAnyApp() {
         for (night in listOf(true, false)) for (app in listOf(Color.BLACK, Color.WHITE)) {
             val colors = GlassColors.create(latinIME, KeyboardTheme.STYLE_ROUNDED, true, night)

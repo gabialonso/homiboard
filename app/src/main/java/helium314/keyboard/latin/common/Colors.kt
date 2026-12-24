@@ -629,7 +629,7 @@ class GlassColors private constructor(
     val panelColor = getPanelColor(isNight)
 
     /** color of the panel on top of the blurred app, must be dense enough for reading keys on any app */
-    val panelTint = ColorUtils.setAlphaComponent(panelColor, 0xC0)
+    val panelTint = ColorUtils.setAlphaComponent(panelColor, if (isNight) 0xB4 else 0x99)
 
     /** light reflected by the upper part of the panel */
     val panelSheen = if (isNight) 0x0FFFFFFF else 0x40FFFFFF
@@ -689,7 +689,7 @@ class GlassColors private constructor(
             val functionalKey = if (isNight) 0x12FFFFFF else 0x66FFFFFF
             // these are shown in separate windows or on top of keys, so there is no glass behind them
             val popup = if (isNight) 0xFF343436.toInt() else 0xFFFAFAFB.toInt()
-            val onAccent = if (isBrightColor(accent)) Color.BLACK else Color.WHITE
+            val onAccent = listOf(Color.BLACK, Color.WHITE).maxBy { ColorUtils.calculateContrast(it, accent) }
             val colors = EnumMap<ColorType, Int>(ColorType::class.java)
             ColorType.entries.forEach {
                 colors[it] = when (it) {
