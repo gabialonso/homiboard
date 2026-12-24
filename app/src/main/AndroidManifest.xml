@@ -52,18 +52,20 @@ SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-only
 
         <!-- Activities -->
         <activity android:name="helium314.keyboard.settings.SettingsActivity"
+                android:excludeFromRecents="true"
                 android:theme="@style/platformActivityTheme"
                 android:icon="@mipmap/ic_launcher"
                 android:windowSoftInputMode="adjustResize"
                 android:exported="true">
+            <!-- no LAUNCHER category: settings are opened from the system keyboard settings or the keyboard itself -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
         <!-- separate activity that's used internally, only necessary in case the launcher icon is disabled on Android < 10 -->
         <activity android:name="helium314.keyboard.settings.SettingsActivity2"
+                android:excludeFromRecents="true"
             android:theme="@style/platformActivityTheme"
             android:icon="@mipmap/ic_launcher"
             android:windowSoftInputMode="adjustResize"

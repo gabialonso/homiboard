@@ -8,16 +8,17 @@ plugins {
 
 android {
     compileSdk = 37
+    testBuildType = "runTests" // AGP 9 only creates unit tests for this build type
 
     defaultConfig {
-        applicationId = "helium314.keyboard"
-        minSdk = 21
+        applicationId = "io.github.gabialonso.homiboard"
+        minSdk = 33
         targetSdk = 37
         versionCode = 4301
-        versionName = "4.3-beta2"
+        versionName = "0.1.0"
         ndk {
             abiFilters.clear()
-            abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
+            abiFilters.add("arm64-v8a")
         }
         proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }
@@ -66,7 +67,7 @@ android {
             }
             variant.outputs.forEach { output ->
                 if (output is com.android.build.api.variant.impl.VariantOutputImpl) {
-                    output.outputFileName = "HeliBoard_${defaultConfig.versionName}-${variant.buildType}.apk"
+                    output.outputFileName = "Homiboard_${defaultConfig.versionName}-${variant.buildType}.apk"
                 }
             }
         }
@@ -95,6 +96,7 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
+            all { it.maxParallelForks = 4 }
         }
     }
 
