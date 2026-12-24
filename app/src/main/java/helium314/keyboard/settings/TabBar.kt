@@ -49,10 +49,12 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import helium314.keyboard.design.Tokens
@@ -88,6 +90,7 @@ fun TabBar(tabs: List<SettingsTab>, position: () -> Float, selected: () -> Int, 
     val labelStyle = MaterialTheme.typography.labelSmall
     // large text shrinks to fit its tab, but not below the normal size
     val labelSize = TextAutoSize.StepBased(minFontSize = labelStyle.fontSize / LocalDensity.current.fontScale, maxFontSize = labelStyle.fontSize)
+    val rightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
     val drag by rememberUpdatedState(onDrag)
     val select by rememberUpdatedState(onSelect)
     BoxWithConstraints(
@@ -108,7 +111,7 @@ fun TabBar(tabs: List<SettingsTab>, position: () -> Float, selected: () -> Int, 
             }
             .padding(Tokens.SPACE_TAB_PADDING_DP.dp)
             .selectableGroup()
-            .pointerInput(tabs.size) {
+            .pointerInput(tabs.size, rightToLeft) {
                 val overlap = Tokens.SPACE_TAB_OVERLAP_DP.dp.toPx()
                 var finger = 0f
                 detectHorizontalDragGestures(
@@ -117,7 +120,9 @@ fun TabBar(tabs: List<SettingsTab>, position: () -> Float, selected: () -> Int, 
                 ) { change, _ ->
                     change.consume()
                     val distance = (size.width - overlap) / tabs.size
-                    finger = ((change.position.x - (distance + overlap) / 2) / distance).coerceIn(0f, tabs.lastIndex.toFloat())
+                    // tabs start at the right in right to left languages
+                    val x = if (rightToLeft) size.width - change.position.x else change.position.x
+                    finger = ((x - (distance + overlap) / 2) / distance).coerceIn(0f, tabs.lastIndex.toFloat())
                     drag(finger)
                 }
             }
@@ -125,7 +130,7 @@ fun TabBar(tabs: List<SettingsTab>, position: () -> Float, selected: () -> Int, 
         val distance = (maxWidth - Tokens.SPACE_TAB_OVERLAP_DP.dp) / tabs.size
         val width = distance + Tokens.SPACE_TAB_OVERLAP_DP.dp
         Canvas(Modifier.width(width).fillMaxHeight()) {
-            translate(position() * distance.toPx()) { drawRoundRect(selection, cornerRadius = CornerRadius(size.height / 2)) }
+            translate((if (rightToLeft) -1 else 1) * position() * distance.toPx()) { drawRoundRect(selection, cornerRadius = CornerRadius(size.height / 2)) }
         }
         tabs.forEachIndexed { index, tab ->
             Column(

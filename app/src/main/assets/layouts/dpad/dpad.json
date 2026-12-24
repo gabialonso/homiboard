@@ -1,9 +1,7 @@
 [
   [
     { "label": "copy", "type": "function", "popup": { "main": { "label": "cut" } } },
-    { "label": "full_left", "width": 0.15, "popup": { "main": { "label": "page_start" } } },
     { "label": "up", "width": 0.2 },
-    { "label": "full_right", "width": 0.15, "popup": { "main": { "label": "page_end" } } },
     { "label": "paste", "type": "function", "popup": { "main": { "label": "clipboard" } } }
   ],
   [

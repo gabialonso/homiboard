@@ -8,7 +8,10 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import helium314.keyboard.design.Tokens
 import helium314.keyboard.latin.R
 import helium314.keyboard.settings.SettingsTab
@@ -45,6 +48,12 @@ class TabBarTest {
         assertEquals(listOf(3), selected)
     }
 
+    @Test fun draggingFollowsTheFingerInRightToLeftLanguages() {
+        val view = show(LayoutDirection.Rtl)
+        drag(view, from = 0.5f, to = -1f) // to the left end, where the last tab is
+        assertEquals(listOf(3), selected)
+    }
+
     @Test fun tapStillSelects() {
         val view = show()
         drag(view, from = 0.4f, to = 0.4f)
@@ -59,11 +68,13 @@ class TabBarTest {
         assertTrue(large > normal, "labels are cut: $large instead of more than $normal")
     }
 
-    private fun show(): View {
+    private fun show(direction: LayoutDirection = LayoutDirection.Ltr): View {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         val tabs = List(4) { SettingsTab(R.string.version, R.drawable.ic_tab_more) {} }
         activity.setContent {
-            TabBar(tabs, { 0f }, { 0 }, { selected.add(it) }, { dragged.add(it) }, rememberGraphicsLayer())
+            CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                TabBar(tabs, { 0f }, { 0 }, { selected.add(it) }, { dragged.add(it) }, rememberGraphicsLayer())
+            }
         }
         ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS)
         // events sent to the window do not reach compose in Robolectric

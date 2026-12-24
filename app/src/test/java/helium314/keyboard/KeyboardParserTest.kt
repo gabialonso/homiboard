@@ -58,6 +58,15 @@ class ParserTest {
         LocaleKeyboardInfos.addLocaleKeyTextsToParams(latinIME, params, LocaleKeyboardInfos.POPUP_KEYS_NORMAL)
     }
 
+    // a label naming a key that no longer exists is shown and typed as text
+    @Test fun arrowsPanelHasNoKeysTypingTheirName() {
+        val keyboard = KeyboardLayoutSet.Builder(latinIME, EditorInfo(), Settings.getValues()).setKeyboardGeometry(1000, 600)
+            .setSubtype(RichInputMethodSubtype.noLanguageSubtype).build().getKeyboard(KeyboardElement.DPAD)
+        val codes = keyboard.sortedKeys.filterNot { it.isSpacer }
+            .flatMap { key -> listOf(key.label to key.code) + key.popupKeys.orEmpty().map { it.mLabel to it.mCode } }
+        assertEquals(emptyList(), codes.filter { it.second == KeyCode.MULTIPLE_CODE_POINTS }.map { it.first })
+    }
+
     @Test fun simpleParser() {
         val layoutStrings = listOf(
 """

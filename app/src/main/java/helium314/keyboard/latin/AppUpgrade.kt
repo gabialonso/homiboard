@@ -2,6 +2,7 @@
 package helium314.keyboard.latin
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.core.content.edit
 import helium314.keyboard.latin.dictionary.DictionaryInfoUtils
 import helium314.keyboard.latin.settings.Settings
@@ -24,4 +25,24 @@ fun checkVersionUpgrade(context: Context) {
         dir.listFiles().orEmpty().filterNot { it.name.endsWith(DictionaryInfoUtils.USER_DICTIONARY_SUFFIX) }.forEach { it.delete() }
     }
     upgradeToolbarPrefs(prefs)
+    removeSplitFromKeys(prefs)
+}
+
+/** These were kept per orientation, split keyboard and folded state, and now there is no split keyboard. */
+private fun removeSplitFromKeys(prefs: SharedPreferences) {
+    val old = Regex("(${Settings.PREF_ONE_HANDED_MODE_PREFIX}|${Settings.PREF_ONE_HANDED_SCALE_PREFIX}|" +
+        "${Settings.PREF_ONE_HANDED_GRAVITY_PREFIX})_(true|false)_(true|false)_(true|false)")
+    prefs.edit {
+        for ((key, value) in prefs.all) {
+            val (prefix, landscape, split, folded) = old.matchEntire(key)?.destructured ?: continue
+            remove(key)
+            if (split == "true") continue
+            val newKey = "${prefix}_${landscape}_$folded"
+            when (value) {
+                is Boolean -> putBoolean(newKey, value)
+                is Float -> putFloat(newKey, value)
+                is Int -> putInt(newKey, value)
+            }
+        }
+    }
 }

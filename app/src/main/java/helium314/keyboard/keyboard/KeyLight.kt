@@ -28,7 +28,6 @@ import kotlin.math.roundToInt
  */
 class KeyLight(private val view: KeyboardView) {
     private val lights = HashMap<Key, Light>()
-    private val duration = view.resources.getInteger(android.R.integer.config_shortAnimTime).toLong()
 
     fun press(key: Key) {
         // without animations the key is still highlighted, as part of drawing it
@@ -42,7 +41,7 @@ class KeyLight(private val view: KeyboardView) {
             keyShapes(centerX - reach, centerX + reach, key.y))
         lights[key] = light
         view.overlay.add(light)
-        ValueAnimator.ofFloat(0f, 1f).setDuration(duration).apply {
+        ValueAnimator.ofFloat(0f, 1f).setDuration(Tokens.EFFECT_GLASS_PRESS_MS.toLong()).apply {
             addUpdateListener {
                 val halfWidth = key.drawWidth * (0.5f + Tokens.EFFECT_GLASS_PRESS_SPREAD * it.animatedValue as Float)
                 light.setBounds((centerX - halfWidth).roundToInt(), top, (centerX + halfWidth).roundToInt(), top + key.height)
@@ -54,7 +53,7 @@ class KeyLight(private val view: KeyboardView) {
 
     fun release(key: Key) {
         val light = lights.remove(key) ?: return
-        ValueAnimator.ofInt(255, 0).setDuration(duration).apply {
+        ValueAnimator.ofInt(255, 0).setDuration(Tokens.EFFECT_GLASS_PRESS_MS.toLong()).apply {
             addUpdateListener { light.alpha = it.animatedValue as Int }
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) = view.overlay.remove(light)
