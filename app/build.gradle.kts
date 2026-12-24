@@ -1,4 +1,5 @@
 import com.android.build.api.variant.ApplicationVariant
+import java.time.Duration
 
 plugins {
     id("com.android.application")
@@ -106,7 +107,7 @@ android {
                 it.maxParallelForks = 4
                 if (System.getenv("CI") != null) { // to see which test a hanging run stops at
                     it.testLogging.events("started", "passed", "failed")
-                    it.timeout.set(java.time.Duration.ofMinutes(20))
+                    it.timeout.set(Duration.ofMinutes(20))
                 }
             }
         }
