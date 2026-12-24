@@ -19,6 +19,7 @@ import androidx.core.view.ViewKt;
 import helium314.keyboard.accessibility.AccessibilityUtils;
 import helium314.keyboard.keyboard.MainKeyboardView;
 import helium314.keyboard.latin.common.ColorType;
+import helium314.keyboard.latin.glass.GlassPanelView;
 import helium314.keyboard.latin.settings.Settings;
 import helium314.keyboard.latin.suggestions.MoreSuggestionsView;
 import helium314.keyboard.latin.suggestions.SuggestionStripView;
@@ -29,6 +30,7 @@ import kotlin.Unit;
 public final class InputView extends FrameLayout {
     private final Rect mInputViewRect = new Rect();
     private MainKeyboardView mMainKeyboardView;
+    private GlassPanelView mGlassPanel;
     private KeyboardTopPaddingForwarder mKeyboardTopPaddingForwarder;
     private MoreSuggestionsViewCanceler mMoreSuggestionsViewCanceler;
     private MotionEventForwarder<?, ?> mActiveForwarder;
@@ -40,6 +42,7 @@ public final class InputView extends FrameLayout {
     @Override
     protected void onFinishInflate() {
         super.onFinishInflate();
+        mGlassPanel = findViewById(R.id.glass_panel);
         final SuggestionStripView suggestionStripView =
                 findViewById(R.id.suggestion_strip_view);
         mMainKeyboardView = findViewById(R.id.keyboard_view);
@@ -48,6 +51,16 @@ public final class InputView extends FrameLayout {
         mMoreSuggestionsViewCanceler = new MoreSuggestionsViewCanceler(
                 mMainKeyboardView, suggestionStripView);
         ViewKt.doOnNextLayout(this, this::onNextLayout);
+    }
+
+    @Override
+    protected void onLayout(final boolean changed, final int left, final int top, final int right, final int bottom) {
+        super.onLayout(changed, left, top, right, bottom);
+        mGlassPanel.layoutBehind(findViewById(R.id.main_keyboard_frame));
+    }
+
+    public void refreshGlass() {
+        mGlassPanel.refresh();
     }
 
     public void setKeyboardTopPadding(final int keyboardTopPadding) {

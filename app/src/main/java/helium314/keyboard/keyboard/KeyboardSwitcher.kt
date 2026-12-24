@@ -295,6 +295,7 @@ class KeyboardSwitcher private constructor() {
     }
 
     fun onWindowShown() {
+        inputView?.root?.refreshGlass()
         if (Settings.getValues().mIsFloatingKeyboard)
             inputView?.let { FloatingKeyboardUtils.setFloating(it.root) }
     }

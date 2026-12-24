@@ -553,4 +553,5 @@
     <string name="delete_swipe_letters">Letras</string>
     <string name="delete_swipe_words">Palabras</string>
     <string name="gesture_data_single_instance_per_word">Evitar palabras repetidas</string>
+    <string name="theme_name_glass">Cristal</string>
 </resources>

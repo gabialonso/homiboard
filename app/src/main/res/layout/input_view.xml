@@ -12,6 +12,11 @@
     <include
         android:id="@+id/fakeToast"
         layout="@layout/fake_toast" />
+    <helium314.keyboard.latin.glass.GlassPanelView
+        android:id="@+id/glass_panel"
+        android:layout_width="0dp"
+        android:layout_height="0dp" />
+
     <include
         android:id="@+id/main_keyboard_frame"
         layout="@layout/main_keyboard_frame" />

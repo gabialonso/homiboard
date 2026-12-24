@@ -95,6 +95,7 @@ import helium314.keyboard.latin.RichInputMethodManager
 import helium314.keyboard.latin.RichInputMethodSubtype
 import helium314.keyboard.latin.SingleDictionaryFacilitator
 import helium314.keyboard.latin.common.ColorType
+import helium314.keyboard.latin.common.GlassColors
 import helium314.keyboard.latin.common.splitOnWhitespace
 import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.dictionary.DictionaryCollection
@@ -151,7 +152,7 @@ class EmojiSearchActivity : ComponentActivity() {
                 ) {
                     val localDensity = LocalDensity.current
                     var heightPx by remember { mutableIntStateOf(0) }
-                    Column(modifier = Modifier.wrapContentHeight().background(Color(colors.get(ColorType.MAIN_BACKGROUND)))
+                    Column(modifier = Modifier.wrapContentHeight().background(Color((colors as? GlassColors)?.panelColor ?: colors.get(ColorType.MAIN_BACKGROUND)))
                         .clickable(false) {}.onGloballyPositioned {
                             val bottom = it.localToScreen(Offset(0f, it.size.height.toFloat())).y.toInt()
                             imeVisible = bottom < screenHeight - 100

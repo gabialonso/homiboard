@@ -1,0 +1,71 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard
+
+import android.app.Activity
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.view.View
+import android.widget.FrameLayout
+import androidx.core.content.edit
+import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.keyboard.KeyboardTheme
+import helium314.keyboard.latin.InputView
+import helium314.keyboard.latin.LatinIME
+import helium314.keyboard.latin.R
+import helium314.keyboard.latin.common.ColorType
+import helium314.keyboard.latin.common.GlassColors
+import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.settings.setFloatingKeyboardEnabled
+import helium314.keyboard.latin.utils.prefs
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLooper
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/** There is no HyperOS here, so this is about the fallback, which must never leave keys without a background. */
+@RunWith(RobolectricTestRunner::class)
+@Config(shadows = [ShadowInputMethodService::class])
+class GlassThemeTest {
+    private val latinIME = Robolectric.setupService(LatinIME::class.java)
+
+    // the preferences object is static, so changes would be visible in the next test
+    @BeforeTest fun clearPrefs() = latinIME.prefs().edit { clear() }
+
+    @Test fun panelIsOpaqueWithoutSystemGlass() {
+        val panel = showKeyboard()
+        assertEquals(View.VISIBLE, panel.visibility)
+        assertEquals(255, (panel.background as GradientDrawable).alpha)
+    }
+
+    @Test fun floatingKeyboardHasPanel() {
+        setFloatingKeyboardEnabled(latinIME, true)
+        val panel = showKeyboard()
+        assertEquals(View.VISIBLE, panel.visibility)
+        assertEquals(255, (panel.background as GradientDrawable).alpha)
+    }
+
+    @Test fun otherThemesHaveNoPanel() {
+        latinIME.prefs().edit { putString(Settings.PREF_THEME_COLORS, KeyboardTheme.THEME_LIGHT) }
+        assertEquals(View.GONE, showKeyboard().visibility)
+    }
+
+    @Test fun keysAreTransparentWithoutBorders() {
+        latinIME.prefs().edit { putBoolean(Settings.PREF_THEME_KEY_BORDERS, false) }
+        val colors = KeyboardTheme.getColorsForCurrentTheme(latinIME) as GlassColors
+        assertEquals(0, Color.alpha(colors.get(ColorType.KEY_BACKGROUND)))
+    }
+
+    private fun showKeyboard(): View {
+        Settings.getInstance().loadSettings(latinIME, Settings.getValues().mLocale, Settings.getValues().mInputAttributes)
+        val switcher = KeyboardSwitcher.getInstance()
+        val inputView = switcher.onCreateInputView(latinIME, true) as InputView
+        Robolectric.buildActivity(Activity::class.java).setup().get().setContentView(FrameLayout(latinIME).apply { addView(inputView) })
+        inputView.refreshGlass()
+        ShadowLooper.idleMainLooper()
+        return inputView.findViewById(R.id.glass_panel)
+    }
+}
