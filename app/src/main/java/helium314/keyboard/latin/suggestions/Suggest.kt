@@ -112,6 +112,11 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         val typedWordFirstOccurrenceWordInfo = suggestionsContainer.firstOrNull { it.word == capitalizedTypedWord }
         val firstOccurrenceOfTypedWordInSuggestions = SuggestedWordInfo.removeDupsAndTypedWord(capitalizedTypedWord, suggestionsContainer)
         makeFirstTwoSuggestionsNonEmoji(suggestionsContainer)
+        // the engine takes ñ for an accented n, but it has its own key: just dropping it is the worse guess
+        val typedLowercase = typedWordString.lowercase()
+        if ('ñ' in typedLowercase && suggestionsContainer.size > 1
+                && suggestionsContainer[0].word.lowercase() == typedLowercase.replace('ñ', 'n'))
+            suggestionsContainer.add(1, suggestionsContainer.removeAt(0))
 
         val (allowsToBeAutoCorrected, hasAutoCorrection) = shouldBeAutoCorrected(
             trailingSingleQuotesCount,
@@ -484,17 +489,21 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
          * @param info the suggestion info
          * @return whether it's fine to auto-correct to this.
          */
-        /** Whether [first] has the typed letters and only adds what is easily skipped when typing fast: spaces or accents. */
+        /** Whether [first] has the typed letters and only fixes what goes wrong when typing fast: spaces or accents. */
         private fun onlyAddsSpacesOrAccents(typed: String, first: SuggestedWordInfo, typedInfo: SuggestedWordInfo?,
                                             candidates: Collection<SuggestedWordInfo>): Boolean =
             if (typedInfo == null) // not a word, so separating it needs no confidence threshold, unless it may be a single word
                 ' ' in first.word && first.score > 0
                     && candidates.none { ' ' !in it.word && it.score > 0 && !it.isEmoji }
-                    && first.word.replace(" ", "").withoutAccents().equals(typed.withoutAccents(), true)
+                    && typed.withoutAccents().matches(first.word.typedWithoutSpaceBar())
             else // both are words, take the one with accents if it's the more likely one
                 typed == typed.withoutAccents() && !first.word.equals(typed, true)
                     && first.word.withoutAccents().equals(typed, true)
                     && first.score > typedInfo.score && first.sourceDict.mLocale == typedInfo.sourceDict.mLocale
+
+        // each space may be missing, or replaced by one of the keys above the space bar
+        private fun String.typedWithoutSpaceBar() = Regex(
+            withoutAccents().split(' ').joinToString("[cvbnm]?") { Regex.escape(it) }, RegexOption.IGNORE_CASE)
 
         // acute accent and diaeresis need a long press, unlike ñ which has its own key
         private fun String.withoutAccents() = Normalizer.normalize(

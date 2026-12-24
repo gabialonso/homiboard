@@ -601,10 +601,18 @@ class SuggestTest {
         }
     }
 
+    @Test fun `words with a neighbour of the space bar in its place are separated`() {
+        val spanish = Locale("es")
+        listOf("holabque" to "hola que", "hayvmucho" to "hay mucho", "queondanloco" to "que onda loco").forEach { (typed, split) ->
+            val result = shouldBeAutoCorrected(typed, listOf(suggestion(split, 40000, spanish)), null, null, spanish, confidenceModest)
+            assert(result.last()) { "$typed should become $split" }
+        }
+    }
+
     @Test fun `no separating if the letters are not the typed ones or the score is negative`() {
         val spanish = Locale("es")
         listOf(Triple("nesecito", "mes éxito", 40000), Triple("holabque", "volaba un", 40000), Triple("yaestoy", "ya estoy", -1),
-            Triple("manana", "ma ñana", 40000)
+            Triple("manana", "ma ñana", 40000), Triple("holaxque", "hola que", 40000)
         ).forEach { (typed, split, score) ->
             val result = shouldBeAutoCorrected(typed, listOf(suggestion(split, score, spanish)), null, null, spanish, confidenceModest)
             assert(!result.last()) { "$typed should not become $split" }
@@ -638,6 +646,12 @@ class SuggestTest {
                     .sortedByDescending { it.score }, null, null, spanish, confidenceModest)
             assert(!result.last()) { "$typed should not become ${other.first}" }
         }
+    }
+
+    @Test fun `a typed ñ is not just dropped`() {
+        enableAutocorrect(confidenceModest)
+        tapTypingSuggestions = suggestionResults(listOf(suggestion("manaba", 1800000), suggestion("mañana", 1700000)))
+        assertEquals("mañana", getSuggestedWords(false, "mañaba", CapsMode.OFF).suggestedWordInfoList[1].word)
     }
 
     private fun getSuggestedWords(gesture: Boolean, typedWord: String, capsMode: CapsMode): SuggestedWords {
