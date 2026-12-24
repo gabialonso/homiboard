@@ -40,4 +40,4 @@ Homiboard is a fork of [HeliBoard](https://github.com/HeliBorg/HeliBoard), which
 
 Distributed under [GPL-3.0](LICENSE). Parts from AOSP remain under [Apache-2.0](LICENSE-Apache-2.0), and the icons listed by HeliBoard under [CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0).
 
-The icon is HeliBoard's for now, made by [Fabian OvrWrt](https://github.com/FabianOvrWrt) with contributions from [The Eclectic Dyslexic](https://github.com/the-eclectic-dyslexic).
+The Homiboard icon ([`art/icon.svg`](art/icon.svg)) is original, under CC BY-SA 4.0.
