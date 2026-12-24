@@ -123,7 +123,6 @@ private fun MoreScreen(onClickBack: () -> Unit) {
         header = {
             PreferenceCard {
                 ScreenLink(R.string.dictionary_settings_category, null, SettingsDestination.Dictionaries)
-                ScreenLink(R.string.settings_screen_secondary_layouts, null, SettingsDestination.Layouts)
             }
         }
     )

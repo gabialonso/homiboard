@@ -43,8 +43,6 @@ object SubtypeUtilsAdditional {
             .setIsAsciiCapable(isAsciiCapable)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
             builder.setLanguageTag(locale.toLanguageTag())
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && LayoutUtilsCustom.isCustomLayout(mainLayoutName))
-            builder.setSubtypeNameOverride(LayoutUtilsCustom.getDisplayName(mainLayoutName))
         return builder.build()
     }
 

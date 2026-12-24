@@ -35,7 +35,6 @@
     <!-- Settings category title for Preference/Additional keys settings -->
     <string name="settings_category_clipboard_history">Clipboard history</string>
     <!-- Option for enabling or disabling the split keyboard layout in portrait mode.-->
-    <string name="enable_split_keyboard">Enable split keyboard</string>
     <!-- Option to show language switch key -->
     <string name="show_language_switch_key">Language switch key</string>
     <!-- Option name for enabling or disabling the use of names of people in Contacts for suggestion and correction -->
@@ -150,19 +149,12 @@
     <string name="select_all" tools:keep="@string/select_all" translatable="false">@android:string/selectAll</string>
     <string name="select_word" tools:keep="@string/select_word">Select word</string>
     <string name="one_handed" tools:keep="@string/one_handed">One-handed mode</string>
-    <string name="split" tools:keep="@string/split">Split keyboard</string>
-    <string name="full_left" tools:keep="@string/full_left">Full left</string>
-    <string name="full_right" tools:keep="@string/full_right">Full right</string>
-    <string name="page_start" tools:keep="@string/page_start">Page start</string>
-    <string name="page_end" tools:keep="@string/page_end">Page end</string>
     <string name="left" tools:keep="@string/left">Left</string>
     <string name="right" tools:keep="@string/right">Right</string>
     <string name="up" tools:keep="@string/up">Up</string>
     <string name="down" tools:keep="@string/down">Down</string>
     <string name="word_left" tools:keep="@string/word_left">Word left</string>
     <string name="word_right" tools:keep="@string/word_right">Word right</string>
-    <string name="page_up" tools:keep="@string/page_up">Page up</string>
-    <string name="page_down" tools:keep="@string/page_down">Page down</string>
     <string name="undo" tools:keep="@string/undo">Undo</string>
     <string name="redo" tools:keep="@string/redo">Redo</string>
     <string name="close_history" tools:keep="@string/close_history">Close clipboard history</string>
@@ -227,7 +219,6 @@ language, hence "No language". -->
     <!-- Description for Emoji keyboard subtype -->
     <string name="subtype_emoji">Emoji</string>
     <!-- Title of the button to add custom style entry in the settings dialog. Preferably 10 characters or less. -->
-    <string name="add">Add</string>
     <!-- Title of the button to remove a custom style entry in the settings dialog. Preferably 10 characters or less. -->
     <string name="remove">Remove</string>
     <!-- Title of the button to save a custom style entry in the settings dialog. Preferably 10 characters or less. -->
@@ -237,23 +228,14 @@ language, hence "No language". -->
     <!-- Title of the section for choosing a keyboard layout language settings dialog -->
     <string name="keyboard_layout_set">Layout</string>
     <!-- Button text and title for adding a custom layout -->
-    <string name="button_title_add_custom_layout">Add custom layout</string>
     <!-- Message text for adding a custom layout -->
-    <string name="message_add_custom_layout">Select a file in a compatible format. Information about the formats is available %s.</string>
     <!-- Button text for loading a custom layout, image or theme file. Preferably 10 characters or less. -->
-    <string name="button_load_custom">Load file</string>
     <!-- Error message when file cannot be read -->
-    <string name="file_read_error">Cannot read file</string>
     <!-- Message when deleting a layout -->
-    <string name="delete_layout">Really delete custom layout %s?</string>
     <!-- Message when layout to be deleted is in use -->
-    <string name="layout_in_use">Warning: layout is in currently use</string>
     <!-- Message on layout error -->
-    <string name="layout_error">Layout error: %s</string>
     <!-- Text hint for editing layout -->
-    <string name="edit_layout">Tap to edit raw layout</string>
     <!-- Settings screen title for secondary layouts (functional keys, symbols, numpad, ...) -->
-    <string name="settings_screen_secondary_layouts">Secondary layouts</string>
     <!-- Name for functional keys layout -->
     <string name="layout_functional_keys" tools:keep="@string/layout_functional_keys">Functional keys</string>
     <!-- Name for functional keys layout for tablets -->
@@ -294,17 +276,11 @@ language, hence "No language". -->
     <!-- Name for bottom row layout with action key in clipboard view -->
     <string name="layout_clip_bottom_row_with_action" tools:keep="@string/layout_clip_bottom_row_with_action">Clipboard bottom row with action key</string>
     <!-- Title for customizing background image -->
-    <string name="customize_background_image">Set background image</string>
     <!-- Title for customizing background image in landscape mode -->
-    <string name="customize_background_image_landscape">Set background image (landscape)</string>
     <!-- Description for customize_background_image_landscape -->
-    <string name="summary_customize_background_image_landscape">If not set, portrait image will be used</string>
     <!-- Message for selecting day or night background image -->
-    <string name="day_or_night_image">Set image for day or night mode?</string>
     <!-- Button for selecting day -->
-    <string name="day_or_night_day">Day</string>
     <!-- Button for selecting night -->
-    <string name="day_or_night_night">Night</string>
     <!-- Title of the setting for enabling hardware keyboard support -->
     <string name="prefs_enable_hardware_keyboard">Hardware keyboard support</string>
     <!-- Title of the button to revert to the default value of the device in the settings dialog. Preferably 10 characters or less. -->
@@ -439,9 +415,7 @@ New dictionary:
     <string name="theme_name_user" tools:keep="@string/theme_name_user">User-Defined</string>
     <!-- Theme name for user-defined theme night mode theme -->
     <!-- Message displayed when clicking add button for layouts. "%s" will be replaced by discussion_section_link -->
-    <string name="get_layouts_message">"You can find and share layouts in the %s."</string>
     <!-- Text to be used in get_colors_message and get_layouts_message -->
-    <string name="discussion_section_link">"discussion section"</string>
     <!-- Settings screen title for about -->
     <string name="settings_screen_about">About</string>
     <!-- version for about screen -->
@@ -514,7 +488,6 @@ New dictionary:
     <!-- Toast message shown when content is copied to the clipboard -->
     <string name="toast_msg_clipboard_copy">Content copied</string>
     <!-- Message when chosen name is invalid (empty or already taken) -->
-    <string name="name_invalid">Invalid name</string>
     <!-- Description indicating a subtype in Locales & Layouts has customizations -->
     <string name="custom_subtype">Custom subtype</string>
     <!-- Name for landscape orientation, used in various settings -->

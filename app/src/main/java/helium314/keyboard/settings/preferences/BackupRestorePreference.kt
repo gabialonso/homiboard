@@ -25,7 +25,6 @@ import helium314.keyboard.latin.database.Database
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.DeviceProtectedUtils
 import helium314.keyboard.latin.utils.ExecutorUtils
-import helium314.keyboard.latin.utils.LayoutUtilsCustom
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.getActivity
@@ -182,8 +181,6 @@ private fun restoreLauncher(onError: (String) -> Unit): ManagedActivityResultLau
         SubtypeSettings.reloadEnabledSubtypes(ctx)
         val newDictBroadcast = Intent(DictionaryPackConstants.NEW_DICTIONARY_INTENT_ACTION)
         ctx.getActivity()?.sendBroadcast(newDictBroadcast)
-        LayoutUtilsCustom.onLayoutFileChanged()
-        LayoutUtilsCustom.removeMissingLayouts(ctx)
         (ctx.getActivity() as? SettingsActivity)?.prefChanged()
         SupportedEmojis.load(ctx)
         KeyboardSwitcher.getInstance().setThemeNeedsReload()
@@ -206,7 +203,6 @@ internal fun restoreBackup(ctx: Context, openInput: () -> InputStream?, onError:
         openInput()?.use { inputStream ->
             ZipInputStream(inputStream).use { zip ->
                 var entry: ZipEntry? = zip.nextEntry
-                LayoutUtilsCustom.onLayoutFileChanged()
                 Settings.getInstance().stopListener()
                 while (entry != null) {
                     if (entry.name.startsWith("unprotected${File.separator}")) {
@@ -348,7 +344,6 @@ private const val PROTECTED_PREFS_FILE_NAME = "protected_preferences.json"
 
 private val backupFilePatterns by lazy { listOf(
     "blacklists${File.separator}.*\\.txt".toRegex(),
-    "layouts${File.separator}.*${LayoutUtilsCustom.CUSTOM_LAYOUT_PREFIX}+\\..{0,4}".toRegex(), // can't expect a period at the end, as this would break restoring older backups
     "dicts${File.separator}.*${File.separator}.*user\\.dict".toRegex(),
     "UserHistoryDictionary.*${File.separator}UserHistoryDictionary.*\\.(body|header)".toRegex(),
     "custom_font".toRegex(),

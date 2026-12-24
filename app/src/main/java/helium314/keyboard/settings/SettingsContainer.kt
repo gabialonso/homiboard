@@ -6,7 +6,6 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import helium314.keyboard.settings.screens.createAppearanceSettings
-import helium314.keyboard.settings.screens.createLayoutSettings
 import helium314.keyboard.settings.screens.createMoreSettings
 import helium314.keyboard.settings.screens.createPreferencesSettings
 
@@ -57,7 +56,7 @@ class Setting(
 }
 
 private fun createSettings(context: Context) = createAppearanceSettings(context) + createPreferencesSettings(context) +
-        createLayoutSettings(context) + createMoreSettings(context)
+        createMoreSettings(context)
 
 object SettingsWithoutKey {
     const val EDIT_PERSONAL_DICTIONARY = "edit_personal_dictionary"

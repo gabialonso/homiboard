@@ -20,7 +20,6 @@ import helium314.keyboard.latin.common.splitOnWhitespace
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.LayoutType
 import helium314.keyboard.latin.utils.LayoutUtils
-import helium314.keyboard.latin.utils.LayoutUtilsCustom
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.prefs
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -77,8 +76,8 @@ object LayoutParser {
 
     private fun createCacheLambda(layoutType: LayoutType, layoutName: String, context: Context):
                 (KeyboardParams) -> MutableList<MutableList<KeyData>> {
-        val layoutFileContent = getLayoutFileContent(layoutType, layoutName.substringBefore("+"), context).trimStart()
-        if (layoutFileContent.startsWith("[") || (LayoutUtilsCustom.isCustomLayout(layoutName) && layoutFileContent.startsWith("//"))) {
+        val layoutFileContent = LayoutUtils.getContent(layoutType, layoutName.substringBefore("+"), context).trimStart()
+        if (layoutFileContent.startsWith("[")) {
             try {
                 val florisKeyData = parseJsonString(layoutFileContent, false)
                 return { params ->
@@ -100,13 +99,6 @@ object LayoutParser {
                 newRow
             }
         }
-    }
-
-    private fun getLayoutFileContent(layoutType: LayoutType, layoutName: String, context: Context): String {
-        if (LayoutUtilsCustom.isCustomLayout(layoutName))
-            LayoutUtilsCustom.getLayoutFiles(layoutType, context)
-                .firstOrNull { it.name.startsWith(layoutName) }?.let { return it.readText() }
-        return LayoutUtils.getContent(layoutType, layoutName, context)
     }
 
     // allow commenting lines by starting them with "//"

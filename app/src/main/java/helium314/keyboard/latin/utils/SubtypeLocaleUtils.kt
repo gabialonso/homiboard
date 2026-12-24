@@ -132,13 +132,6 @@ object SubtypeLocaleUtils {
         if (displayLocale == null) resourceSubtypeDisplayNameCache[hashCode()]?.let { return it }
 
         val layoutName = mainLayoutName()
-        if (layoutName != null && LayoutUtilsCustom.isCustomLayout(layoutName)) {
-            return resources.getString(
-                R.string.subtype_with_layout_generic,
-                locale().localizedDisplayName(resources, displayLocale),
-                LayoutUtilsCustom.getDisplayName(layoutName)
-            )
-        }
         // if it's a default layout, we want to use the nameResId instead of explicitly showing the layout name
         if (keyboardLayoutToDisplayName.containsKey(layoutName)
             && SubtypeSettings.getResourceSubtypesForLocale(locale()).none { it.mainLayoutName() == layoutName }) {
@@ -164,12 +157,10 @@ object SubtypeLocaleUtils {
         return displayName
     }
 
-    fun getMainLayoutDisplayName(layoutName: String): String? =
-        if (LayoutUtilsCustom.isCustomLayout(layoutName)) LayoutUtilsCustom.getDisplayName(layoutName)
-        else keyboardLayoutToDisplayName[layoutName]
+    fun getMainLayoutDisplayName(layoutName: String): String? = keyboardLayoutToDisplayName[layoutName]
 
     fun getLayoutDisplayNameInSystemLocale(mainLayoutName: String, locale: Locale): String {
-        getMainLayoutDisplayName(mainLayoutName)?.let { return it } // works for custom and latin layouts
+        getMainLayoutDisplayName(mainLayoutName)?.let { return it }
 
         // we have some locale-specific layout, use the subtype name
         for (subtype in SubtypeSettings.getResourceSubtypesForLocale(locale)) {

@@ -1,8 +1,6 @@
 package helium314.keyboard.latin.utils
 
 import android.content.Context
-import helium314.keyboard.keyboard.internal.keyboard_parser.LocaleKeyboardInfos
-import helium314.keyboard.keyboard.internal.keyboard_parser.floris.SimplePopups
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.settings.Defaults.default
 import helium314.keyboard.latin.utils.LayoutType.Companion.folder
@@ -35,26 +33,6 @@ object LayoutUtils {
             ?.let { return context.assets.open(layoutType.folder + File.separator + it).reader().readText() }
         val fallback = layouts.first { it.startsWith(layoutType.default) } // must exist!
         return context.assets.open(layoutType.folder + File.separator + fallback).reader().readText()
-    }
-
-    fun getContentWithPlus(mainLayoutName: String, locale: Locale, context: Context): String {
-        val content = getContent(LayoutType.MAIN, mainLayoutName, context)
-        if (!mainLayoutName.endsWith("+"))
-            return content
-        // the stuff below will not work if we add "+" layouts in json format
-        // ideally we should serialize keyData to json to solve this
-        val rows = getSimpleRowStrings(content)
-        val localeKeyboardInfos = LocaleKeyboardInfos.getOrCreate(context, locale)
-        return rows.mapIndexed { i, row ->
-            val extraKeys = localeKeyboardInfos.getExtraKeys(i + 1) ?: return@mapIndexed row
-            val rowList = row.split("\n").filterNot { it.isEmpty() }.toMutableList()
-            extraKeys.forEach { key ->
-                val popups = (key.popup as? SimplePopups)?.popupKeys?.joinToString(" ")
-                    ?.takeIf { it.isNotEmpty() }?.let { " $it" } ?: ""
-                rowList.add(key.label + popups)
-            }
-            rowList.joinToString("\n")
-        }.joinToString("\n\n")
     }
 
     fun getSimpleRowStrings(layoutContent: String): List<String> =

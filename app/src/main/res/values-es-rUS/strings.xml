@@ -9,7 +9,6 @@
     <string name="sound_on_keypress">"Sonido al presionar teclas"</string>
     <string name="popup_on_keypress">"Ampliar al presionar teclas"</string>
     <string name="settings_screen_theme">"Tema"</string>
-    <string name="enable_split_keyboard">"Habilitar teclado dividido"</string>
     <string name="show_language_switch_key">"Tecla de selección de idioma"</string>
     <string name="use_contacts_dict_summary">Usar nombres de los contactos para sugerencias y correcciones</string>
     <string name="use_double_space_period">"Punto y doble espacio"</string>
@@ -31,7 +30,6 @@
     <string name="subtype_sr_Latn">"Serbio (latino)"</string>
     <string name="subtype_no_language">"Ningún idioma"</string>
     <string name="subtype_emoji">"Emoji"</string>
-    <string name="add">"Agregar"</string>
     <string name="remove">"Eliminar"</string>
     <string name="save">"Guardar"</string>
     <string name="subtype_locale">"Idioma"</string>
@@ -87,8 +85,6 @@
     <string name="restore_error">Error al restaurar la copia de seguridad: %s</string>
     <string name="button_backup">Copia de seguridad</string>
     <string name="layout_numpad_landscape" tools:keep="@string/layout_numpad_landscape">Teclado númerico (apaisado)</string>
-    <string name="day_or_night_day">Día</string>
-    <string name="day_or_night_night">Noche</string>
     <string name="user_dict_settings_add_weight_value">Peso:</string>
     <string name="theme_name_violette" tools:keep="@string/theme_name_violette">Violeta</string>
     <string name="layout_symbols_shifted" tools:keep="@string/layout_symbols_shifted">Más símbolos</string>
@@ -120,23 +116,13 @@
     <string name="voice" tools:keep="@string/voice">Entrada de voz</string>
     <string name="select_word" tools:keep="@string/select_word">Seleccionar palabra</string>
     <string name="one_handed" tools:keep="@string/one_handed">Modo de una mano</string>
-    <string name="full_right" tools:keep="@string/full_right">A la derecha</string>
     <string name="left" tools:keep="@string/left">Izquierda</string>
     <string name="right" tools:keep="@string/right">Derecha</string>
     <string name="up" tools:keep="@string/up">Arriba</string>
     <string name="down" tools:keep="@string/down">Abajo</string>
     <string name="subtype_xdq">Kaitag</string>
-    <string name="button_title_add_custom_layout">Añadir diseño personalizado</string>
-    <string name="button_load_custom">Cargar archivo</string>
-    <string name="file_read_error">No se puede leer el archivo</string>
-    <string name="message_add_custom_layout">Seleccione un archivo en un formato compatible. La información sobre los formatos está disponible %s.</string>
-    <string name="delete_layout">¿Borrar realmente el diseño personalizado %s?</string>
-    <string name="layout_error">Error de diseño: %s</string>
-    <string name="edit_layout">Pulse para editar el diseño sin procesar</string>
     <string name="layout_symbols" tools:keep="@string/layout_symbols">Símbolos</string>
     <string name="layout_symbols_arabic" tools:keep="@string/layout_symbols_arabic">Símbolos (árabe)</string>
-    <string name="customize_background_image">Establecer imagen de fondo</string>
-    <string name="day_or_night_image">¿Poner la imagen en modo día o noche?</string>
     <string name="setup_step3_action">Configurar el teclado</string>
     <string name="dictionary_settings_category">Diccionarios</string>
     <string name="internal_dictionary_summary">Diccionario interno principal</string>
@@ -180,7 +166,6 @@
     <string name="theme_name_cloudy" tools:keep="@string/theme_name_cloudy">Nuboso</string>
     <string name="theme_name_forest" tools:keep="@string/theme_name_forest">Bosque</string>
     <string name="theme_name_indigo" tools:keep="@string/theme_name_indigo">Indigo</string>
-    <string name="full_left" tools:keep="@string/full_left">A la izquierda</string>
     <string name="no_dictionary_message">"Sin diccionario, sólo obtendrá sugerencias para el texto que haya introducido anteriormente.&lt;br&gt;
 \n        Puede descargar los diccionarios %1$s, o comprobar si se puede descargar directamente un diccionario para \"%2$s\" %3$s."</string>
     <string name="close_history" tools:keep="@string/close_history">Cerrar el historial del portapapeles</string>
@@ -193,12 +178,8 @@
     <string name="toast_msg_clipboard_copy">Contenido copiado</string>
     <string name="emoji" tools:keep="@string/emoji">Emoji</string>
     <string name="settings_screen_toolbar">Barra de herramientas</string>
-    <string name="page_end" tools:keep="@string/page_end">Final de página</string>
-    <string name="page_start" tools:keep="@string/page_start">Inicio de página</string>
     <string name="word_left" tools:keep="@string/word_left">Palabra izquierda</string>
     <string name="word_right" tools:keep="@string/word_right">Palabra derecha</string>
-    <string name="page_up" tools:keep="@string/page_up">Pagina de arriba</string>
-    <string name="page_down" tools:keep="@string/page_down">Página de abajo</string>
     <string name="show_popup_keys_main">Añadir variantes más comunes (Defecto)</string>
     <string name="layout_number_row" tools:keep="@string/layout_number_row">Fila numérica</string>
     <string name="layout_emoji_bottom_row" tools:keep="@string/layout_emoji_bottom_row">Fila inferior de emojis</string>
