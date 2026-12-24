@@ -20,8 +20,8 @@ import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.Log
 
 /**
- * The sheet behind the keyboard when using the glass theme. HyperOS reserves its own glass material for selected apps,
- * so this imitates it: tint, sheen and a lit edge on top of the system blur (see [BlurWindow]).
+ * The sheet behind the keyboard when using the glass theme: tint, sheen and a lit edge
+ * on top of the system blur (see [BlurWindow]).
  * It is separate from the views showing keys, so it is not drawn again when a key is pressed.
  */
 class GlassPanelView(context: Context, attrs: AttributeSet?) : View(context, attrs) {

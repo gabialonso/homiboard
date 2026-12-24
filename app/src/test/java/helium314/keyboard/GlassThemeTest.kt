@@ -32,7 +32,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** There is no HyperOS here, so this is about the fallback, which must never leave keys without a background. */
+/** There is no blur in most of these tests, so they are about the fallback, which must never leave keys without a background. */
 @RunWith(RobolectricTestRunner::class)
 @Config(shadows = [ShadowInputMethodService::class])
 class GlassThemeTest {
