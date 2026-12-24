@@ -50,6 +50,18 @@ class SubtypeTest {
         assertEquals(LanguageOnSpacebarUtils.FORMAT_TYPE_LANGUAGE_ONLY, LanguageOnSpacebarUtils.getLanguageOnSpacebarFormatType(subtype))
     }
 
+    @Test fun enablingALanguageKeepsTheAutomaticOnes() {
+        val ctx = latinIME
+        ctx.prefs().edit().putString(Settings.PREF_ENABLED_SUBTYPES, "").apply()
+        SubtypeSettings.reloadEnabledSubtypes(ctx)
+        val automatic = SubtypeSettings.getEnabledSubtypes(true).toList()
+        val french = SubtypeSettings.getResourceSubtypesForLocale("fr".constructLocale()).first()
+
+        SubtypeSettings.setEnabled(ctx, french, true)
+
+        assertEquals((automatic + french).toSet(), SubtypeSettings.getEnabledSubtypes().toSet())
+    }
+
     @Test fun spanishAndEnglishAreUsedTogetherByDefault() {
         val secondary = { tag: String ->
             getSecondaryLocales(SubtypeSettings.getResourceSubtypesForLocale(tag.constructLocale()).first().extraValue).map { it.toLanguageTag() }

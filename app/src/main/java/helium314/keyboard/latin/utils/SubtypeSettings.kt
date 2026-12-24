@@ -35,6 +35,15 @@ object SubtypeSettings {
 
     fun isEnabled(subtype: InputMethodSubtype?): Boolean = subtype in enabledSubtypes || subtype in getDefaultEnabledSubtypes()
 
+    /** Turns a language on or off. Languages that were on automatically stay on. */
+    fun setEnabled(context: Context, subtype: InputMethodSubtype, enabled: Boolean) {
+        val prefs = context.prefs()
+        // nothing saved yet: save the automatic ones, or they would be turned off by saving another one
+        if (enabledSubtypes.isEmpty()) getDefaultEnabledSubtypes().toList().forEach { addEnabledSubtype(prefs, it) }
+        if (enabled) addEnabledSubtype(prefs, subtype)
+        else removeEnabledSubtype(context, subtype)
+    }
+
     fun getAllAvailableSubtypes(): List<InputMethodSubtype> =
         resourceSubtypesByLocale.values.flatten() + additionalSubtypes
 

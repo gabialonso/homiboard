@@ -52,7 +52,7 @@ fun LanguageScreen(
     val b = (LocalContext.current.getActivity() as? SettingsActivity)?.prefChanged?.collectAsState()
     if ((b?.value ?: 0) < 0)
         Log.v("irrelevant", "stupid way to trigger recomposition on preference change")
-    val enabledSubtypes = SubtypeSettings.getEnabledSubtypes()
+    val enabledSubtypes = SubtypeSettings.getEnabledSubtypes(true)
     SearchScreen(
         onClickBack = onClickBack,
         title = { Text(stringResource(R.string.settings_tab_languages)) },
@@ -83,8 +83,7 @@ private fun SubtypeRow(subtype: InputMethodSubtype, isEnabled: Boolean) {
         Toggle(isEnabled) {
             if (it && !dictsAvailable(subtype.locale(), ctx))
                 showNoDictDialog = true
-            if (it) SubtypeSettings.addEnabledSubtype(ctx.prefs(), subtype)
-            else SubtypeSettings.removeEnabledSubtype(ctx, subtype)
+            SubtypeSettings.setEnabled(ctx, subtype, it)
         }
     }
     if (showNoDictDialog)
