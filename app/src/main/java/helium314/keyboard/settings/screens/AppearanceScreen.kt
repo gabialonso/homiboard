@@ -24,6 +24,8 @@ import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.getActivity
 import helium314.keyboard.latin.utils.getStringResourceOrName
 import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.settings.preferences.PreferenceCard
+import helium314.keyboard.settings.SettingsDestination
 import helium314.keyboard.settings.preferences.ListPreference
 import helium314.keyboard.settings.SettingsWithoutKey
 import helium314.keyboard.settings.Setting
@@ -98,7 +100,10 @@ fun AppearanceScreen(
     SearchSettingsScreen(
         onClickBack = onClickBack,
         title = stringResource(R.string.settings_screen_appearance),
-        settings = items
+        settings = items,
+        header = {
+            PreferenceCard { ScreenLink(R.string.settings_screen_toolbar, null, SettingsDestination.Toolbar) }
+        }
     )
 }
 

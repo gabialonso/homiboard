@@ -75,7 +75,7 @@ fun ThreeButtonAlertDialog(
                         }
                     }
                     content?.let {
-                        CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.bodyMedium) {
+                        CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.bodyLarge) {
                             if (scrollContent) {
                                 val scrollState = rememberScrollState()
                                 Box(Modifier

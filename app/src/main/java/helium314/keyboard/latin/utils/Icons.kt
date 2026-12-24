@@ -2,6 +2,8 @@
 package helium314.keyboard.latin.utils
 
 import androidx.annotation.StringRes
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -22,7 +24,7 @@ import helium314.keyboard.latin.R
 fun NextScreenIcon() {
     Icon(
         painterResource(R.drawable.ic_arrow_left), null,
-        if (LocalLayoutDirection.current == LayoutDirection.Ltr) Modifier.scale(-1f, 1f) else Modifier
+        Modifier.size(20.dp).scale(if (LocalLayoutDirection.current == LayoutDirection.Ltr) -1f else 1f, 1f)
     )
 }
 

@@ -5,6 +5,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -18,7 +19,6 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -48,8 +48,22 @@ fun PreferenceCategory(
         text = title,
         modifier = modifier.padding(horizontal = (Tokens.SPACE_CARD_MARGIN_DP + Tokens.SPACE_CARD_PADDING_DP).dp, vertical = 8.dp),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.labelLarge
+        style = MaterialTheme.typography.bodyMedium
     )
+}
+
+/** The part of a card that belongs to one item of a lazy list. */
+@Composable
+fun CardItem(isFirst: Boolean, isLast: Boolean, content: @Composable () -> Unit) {
+    val top = if (isFirst) Tokens.SHAPE_RADIUS_CARD_DP.dp else 0.dp
+    val bottom = if (isLast) Tokens.SHAPE_RADIUS_CARD_DP.dp else 0.dp
+    Box(
+        Modifier
+            .padding(horizontal = Tokens.SPACE_CARD_MARGIN_DP.dp)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(top, top, bottom, bottom))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+    ) { content() }
 }
 
 /** Groups preferences that belong together. */
@@ -79,13 +93,14 @@ fun Preference(
             .fillMaxWidth()
             .clickable { onClick() }
             .heightIn(min = Tokens.SPACE_ROW_HEIGHT_DP.dp)
-            .padding(vertical = 12.dp, horizontal = Tokens.SPACE_CARD_PADDING_DP.dp),
+            .padding(horizontal = Tokens.SPACE_CARD_PADDING_DP.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null)
             IconOrImage(icon, name, 24)
-        Column(modifier = Modifier.weight(1f)) {
+        // not around the row, so a switch does not make it higher
+        Column(modifier = Modifier.weight(1f).padding(vertical = 14.dp)) {
             Text(text = name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             if (description != null) {
                 CompositionLocalProvider(
@@ -152,7 +167,7 @@ private fun PreferencePreview() {
                     name = "Preference with switch",
                     onClick = {}
                 ) {
-                    Switch(checked = true, onCheckedChange = {})
+                    Toggle(checked = true, onCheckedChange = {})
                 }
                 SwitchPreference(
                     name = "SwitchPreference",

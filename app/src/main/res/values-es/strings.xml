@@ -8,6 +8,9 @@
     <string name="vibrate_on_keypress">Vibración al pulsar teclas</string>
     <string name="sound_on_keypress">Sonido al pulsar teclas</string>
     <string name="popup_on_keypress">Mostrar tecla ampliada al pulsar</string>
+    <string name="settings_tab_typing">Escritura</string>
+    <string name="settings_tab_languages">Idiomas</string>
+    <string name="settings_tab_more">Más</string>
     <string name="settings_screen_preferences">"Preferencias"</string>
     <string name="settings_screen_gesture">"Escritura gestual"</string>
     <string name="settings_screen_correction">Corrección de texto</string>

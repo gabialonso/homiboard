@@ -21,6 +21,9 @@ import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.getActivity
 import helium314.keyboard.latin.utils.locale
 import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.latin.utils.JniUtils
+import helium314.keyboard.settings.preferences.PreferenceCard
+import helium314.keyboard.settings.SettingsDestination
 import helium314.keyboard.settings.preferences.ListPreference
 import helium314.keyboard.settings.Setting
 import helium314.keyboard.settings.preferences.ReorderSwitchPreference
@@ -86,8 +89,15 @@ fun PreferencesScreen(
     )
     SearchSettingsScreen(
         onClickBack = onClickBack,
-        title = stringResource(R.string.settings_screen_preferences),
-        settings = items
+        title = stringResource(R.string.settings_tab_typing),
+        settings = items,
+        header = {
+            PreferenceCard {
+                ScreenLink(R.string.settings_screen_correction, null, SettingsDestination.TextCorrection)
+                if (JniUtils.sHaveGestureLib)
+                    ScreenLink(R.string.settings_screen_gesture, null, SettingsDestination.GestureTyping)
+            }
+        }
     )
 }
 

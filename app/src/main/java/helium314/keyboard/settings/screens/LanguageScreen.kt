@@ -4,14 +4,9 @@ package helium314.keyboard.settings.screens
 import android.content.Context
 import android.os.Build
 import android.view.inputmethod.InputMethodSubtype
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
+import helium314.keyboard.settings.preferences.Preference
+import helium314.keyboard.settings.preferences.Toggle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -19,12 +14,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.Constants.Separators
 import helium314.keyboard.latin.common.Constants.Subtype.ExtraValue
@@ -63,16 +55,7 @@ fun LanguageScreen(
     val enabledSubtypes = SubtypeSettings.getEnabledSubtypes()
     SearchScreen(
         onClickBack = onClickBack,
-        title = {
-            Column {
-                Text(stringResource(R.string.language_and_layouts_title))
-                Text(stringResource(
-                    R.string.text_tap_languages),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        },
+        title = { Text(stringResource(R.string.settings_tab_languages)) },
         filteredItems = { term ->
             sortedSubtypes.filter { subtype ->
                 subtype.displayName().replace("(", "")
@@ -86,42 +69,26 @@ fun LanguageScreen(
 @Composable
 private fun SubtypeRow(subtype: InputMethodSubtype, isEnabled: Boolean) {
     val ctx = LocalContext.current
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable {
-                SettingsDestination.navigateTo(SettingsDestination.Subtype + subtype.toSettingsSubtype().toPref())
-            }
-            .padding(vertical = 6.dp, horizontal = 16.dp)
+    var showNoDictDialog by remember { mutableStateOf(false) }
+    val description = if (SubtypeSettings.isAdditionalSubtype(subtype)) {
+        val secondaryLocales = subtype.getExtraValueOf(ExtraValue.SECONDARY_LOCALES)?.split(Separators.KV)
+            ?.joinToString(", ") { it.constructLocale().localizedDisplayName(ctx.resources) }
+        stringResource(R.string.custom_subtype) + (secondaryLocales?.let { "\n$it" } ?: "")
+    } else null
+    Preference(
+        name = subtype.displayName(),
+        onClick = { SettingsDestination.navigateTo(SettingsDestination.Subtype + subtype.toSettingsSubtype().toPref()) },
+        description = description
     ) {
-        var showNoDictDialog by remember { mutableStateOf(false) }
-        Column(modifier = Modifier.weight(1f)) {
-            Text(subtype.displayName(), style = MaterialTheme.typography.bodyLarge)
-            val description = if (SubtypeSettings.isAdditionalSubtype(subtype)) {
-                val secondaryLocales = subtype.getExtraValueOf(ExtraValue.SECONDARY_LOCALES)?.split(Separators.KV)
-                    ?.joinToString(", ") { it.constructLocale().localizedDisplayName(ctx.resources) }
-                stringResource(R.string.custom_subtype) + (secondaryLocales?.let { "\n$it" } ?: "")
-            } else null
-            if (description != null)
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+        Toggle(isEnabled) {
+            if (it && !dictsAvailable(subtype.locale(), ctx))
+                showNoDictDialog = true
+            if (it) SubtypeSettings.addEnabledSubtype(ctx.prefs(), subtype)
+            else SubtypeSettings.removeEnabledSubtype(ctx, subtype)
         }
-        Switch(
-            checked = isEnabled,
-            onCheckedChange = {
-                if (it && !dictsAvailable(subtype.locale(), ctx))
-                    showNoDictDialog = true
-                if (it) SubtypeSettings.addEnabledSubtype(ctx.prefs(), subtype)
-                else SubtypeSettings.removeEnabledSubtype(ctx, subtype)
-            }
-        )
-        if (showNoDictDialog)
-            MissingDictionaryDialog({ showNoDictDialog = false }, subtype.locale())
     }
+    if (showNoDictDialog)
+        MissingDictionaryDialog({ showNoDictDialog = false }, subtype.locale())
 }
 
 private fun dictsAvailable(locale: Locale, context: Context): Boolean {

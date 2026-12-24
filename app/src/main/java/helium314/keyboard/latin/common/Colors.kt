@@ -639,8 +639,7 @@ class GlassColors private constructor(
         if (isNight) Tokens.EFFECT_GLASS_PANEL_ALPHA_DARK else Tokens.EFFECT_GLASS_PANEL_ALPHA_LIGHT)
 
     /** light caught by the edge of the panel and the keys */
-    fun createRim(radius: Float, density: Float) = GlassRim(radius, Tokens.EFFECT_GLASS_RIM_WIDTH_DP * density,
-        if (isNight) Tokens.EFFECT_GLASS_RIM_ALPHA_DARK else Tokens.EFFECT_GLASS_RIM_ALPHA_LIGHT)
+    fun createRim(radius: Float, density: Float) = GlassRim.create(radius, density, isNight)
 
     override fun haveColorsChanged(context: Context) = accent != getAccent(context, isNight)
 
