@@ -69,7 +69,7 @@ fun <T: Any> ReorderDialog(
                         key = getKey(item)
                     ) { dragging ->
                         val elevation by animateDpAsState(if (dragging) 4.dp else 0.dp)
-                        Surface(shadowElevation = elevation) {
+                        Surface(shadowElevation = elevation, color = MaterialTheme.colorScheme.surfaceContainer) {
                             Row(
                                 modifier = Modifier
                                     .longPressDraggableHandle()

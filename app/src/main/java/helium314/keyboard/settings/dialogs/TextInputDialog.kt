@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.dialogs
 
+import helium314.keyboard.design.Tokens
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -8,7 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldLabelScope
 import androidx.compose.runtime.Composable
@@ -64,7 +68,7 @@ fun TextInputDialog(
                     Spacer(Modifier.height(6.dp))
                 }
                 val focusRequester = remember { FocusRequester() }
-                OutlinedTextField(
+                TextField(
                     state = state,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -73,6 +77,8 @@ fun TextInputDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
                     lineLimits = if (singleLine) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(),
                     textStyle = contentTextDirectionStyle,
+                    shape = fieldShape,
+                    colors = fieldColors(),
                 )
                 LaunchedEffect(Unit) { focusRequester.requestFocus() }
             }
@@ -81,6 +87,16 @@ fun TextInputDialog(
         reducePadding = reducePadding,
     )
 }
+
+/** Text fields like the ones of the system: a filled rounded box without a line below. */
+val fieldShape = RoundedCornerShape(Tokens.SHAPE_RADIUS_BUTTON_DP.dp)
+
+@Composable
+fun fieldColors() = TextFieldDefaults.colors(
+    focusedIndicatorColor = Color.Transparent,
+    unfocusedIndicatorColor = Color.Transparent,
+    disabledIndicatorColor = Color.Transparent,
+)
 
 @Preview
 @Composable

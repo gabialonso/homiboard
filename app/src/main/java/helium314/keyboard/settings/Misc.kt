@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings
 
+import helium314.keyboard.latin.R
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.material3.MenuDefaults
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.VectorDrawable
 import androidx.annotation.DrawableRes
@@ -117,29 +121,48 @@ fun <T>DropDownField(
     itemContent: @Composable (T) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    Box(
-        Modifier.clickable { expanded = !expanded }
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(start = 8.dp, bottom = 4.dp)
+    Box { // the menu opens next to what it is in
+        Box(
+            Modifier.clickable { expanded = !expanded }
         ) {
-            Box(Modifier.weight(1f)) {
-                itemContent(selectedItem)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(start = 8.dp, bottom = 4.dp)
+            ) {
+                Box(Modifier.weight(1f)) {
+                    itemContent(selectedItem)
+                }
+                ExpandButton(items.size > 1) { expanded = !expanded }
+                if (extraButton != null)
+                    extraButton()
             }
-            ExpandButton(items.size > 1) { expanded = !expanded }
-            if (extraButton != null)
-                extraButton()
         }
+        ChoiceMenu(expanded, { expanded = false }, items, selectedItem, onSelected, itemContent)
     }
-    DropdownMenu(
-        expanded = expanded,
-        onDismissRequest = { expanded = false }
-    ) {
+}
+
+/** A menu for choosing one value, like the ones of the system: the current one in the accent color with a check mark. */
+@Composable
+fun <T> ChoiceMenu(
+    expanded: Boolean,
+    onDismissRequest: () -> Unit,
+    items: List<T>,
+    selectedItem: T,
+    onSelected: (T) -> Unit,
+    itemContent: @Composable (T) -> Unit,
+) {
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismissRequest) {
         items.forEach {
+            val selected = it == selectedItem
+            val accent = MaterialTheme.colorScheme.primary
             DropdownMenuItem(
                 text = { itemContent(it) },
-                onClick = { expanded = false; onSelected(it) }
+                onClick = { onDismissRequest(); onSelected(it) },
+                modifier = Modifier.semantics { this.selected = selected },
+                colors = if (selected) MenuDefaults.itemColors(textColor = accent) else MenuDefaults.itemColors(),
+                trailingIcon = if (selected) {
+                    { Icon(painterResource(R.drawable.ic_check), null, tint = accent) }
+                } else null,
             )
         }
     }

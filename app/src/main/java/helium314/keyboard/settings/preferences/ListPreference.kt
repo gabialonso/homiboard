@@ -1,57 +1,58 @@
 package helium314.keyboard.settings.preferences
 
+import helium314.keyboard.settings.ChoiceMenu
+import helium314.keyboard.latin.R
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.runtime.remember
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
 import android.content.SharedPreferences
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.edit
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.settings.Setting
-import helium314.keyboard.settings.dialogs.ListPickerDialog
 
-@Composable
 /** [items] are displayString to value */
+@Composable
 fun <T: Any> ListPreference(
     setting: Setting,
     items: List<Pair<String, T>>,
     default: T,
-    onDefault: (() -> Unit)? = null,
-    description: String? = null,
     onChanged: (T) -> Unit = { }
 ) {
-    var showDialog by rememberSaveable { mutableStateOf(false) }
+    var expanded by remember { mutableStateOf(false) }
     val prefs = LocalContext.current.prefs()
-    val selected = items.firstOrNull { it.second == getPrefOfType(prefs, setting.key, default) }
+    val selected = items.firstOrNull { it.second == getPrefOfType(prefs, setting.key, default) } ?: items.first()
     Preference(
         name = setting.title,
-        description = selected?.first,
-        onClick = { showDialog = true }
-    )
-    if (showDialog) {
-        ListPickerDialog(
-            onDismissRequest = { showDialog = false },
-            items = items,
-            onItemSelected = {
-                if (it == selected) return@ListPickerDialog
-                putPrefOfType(prefs, setting.key, it.second)
-                onChanged(it.second)
-            },
-            selectedItem = selected,
-            title = { Text(setting.title) },
-            getItemName = { it.first },
-            description = description,
-            onDefault = {
-                onDefault?.let {
-                    onChanged(default)
-                    it()
+        onClick = { expanded = true },
+        value = {
+            // the menu is in here so it opens next to the value
+            Box {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    val color = MaterialTheme.colorScheme.onSurfaceVariant
+                    Text(selected.first, style = MaterialTheme.typography.bodyMedium, color = color)
+                    Icon(painterResource(R.drawable.ic_unfold), null, Modifier.padding(start = 4.dp), tint = color)
                 }
+                ChoiceMenu(expanded, { expanded = false }, items, selected, {
+                    if (it == selected) return@ChoiceMenu
+                    putPrefOfType(prefs, setting.key, it.second)
+                    onChanged(it.second)
+                }) { Text(it.first) }
             }
-        )
-    }
+        }
+    )
 }
 
 @Suppress("UNCHECKED_CAST")

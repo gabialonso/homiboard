@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.preferences
 
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -49,6 +50,7 @@ fun <T: Number> SliderPreference(
     if (showDialog)
         SliderDialog(
             onDismissRequest = { showDialog = false },
+            title = { Text(name) },
             onDone = {
                 if (default is Int) {
                     prefs.edit { putInt(key, it.toInt()) }

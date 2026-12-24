@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.dialogs
 
-import androidx.compose.foundation.clickable
+import helium314.keyboard.design.Tokens
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,7 +17,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -41,7 +45,6 @@ fun <T: Any> ListPickerDialog(
     selectedItem: T? = null,
     getItemName: (@Composable (T) -> String) = { it.toString() },
     confirmImmediately: Boolean = true,
-    showRadioButtons: Boolean = true,
     description: String? = null,
     onDefault: (() -> Unit)? = null,
 ) {
@@ -70,35 +73,25 @@ fun <T: Any> ListPickerDialog(
                 ) {
                     LazyColumn(state = state) {
                         items(items) { item ->
+                            val current = selected == item
+                            val accent = MaterialTheme.colorScheme.primary
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier
-                                    .clickable {
+                                    .selectable(current) {
                                         if (confirmImmediately) {
                                             onDismissRequest()
                                             onItemSelected(item)
                                         }
                                         selected = item
                                     }
-                                    .padding(horizontal = if (showRadioButtons) 8.dp else 16.dp)
-                                    .heightIn(min = 40.dp)
+                                    .heightIn(min = Tokens.SPACE_ROW_HEIGHT_DP.dp)
                             ) {
-                                if (showRadioButtons)
-                                    RadioButton(
-                                        selected = selected == item,
-                                        onClick = {
-                                            if (confirmImmediately) {
-                                                onDismissRequest()
-                                                onItemSelected(item)
-                                            }
-                                            selected = item
-                                        }
-                                    )
-                                Text(
-                                    text = getItemName(item),
-                                    modifier = Modifier.weight(1f),
-                                )
+                                CompositionLocalProvider(LocalContentColor provides if (current) accent else LocalContentColor.current) {
+                                    Box(Modifier.weight(1f)) { Text(getItemName(item)) }
+                                    if (current) Icon(painterResource(R.drawable.ic_check), null)
+                                }
                             }
                         }
                     }

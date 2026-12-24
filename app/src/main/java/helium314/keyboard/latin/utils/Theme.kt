@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin.utils
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Shapes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
@@ -10,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import helium314.keyboard.design.Tokens
 
@@ -59,12 +61,13 @@ fun Theme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit
             labelLarge = textStyle(Tokens.TYPE_BODY_SP, FontWeight.Medium),
             labelSmall = textStyle(Tokens.TYPE_TAB_SP, FontWeight.Medium),
         ),
-        //shapes = Shapes(),
+        // menus and text fields
+        shapes = Shapes(extraSmall = RoundedCornerShape(Tokens.SHAPE_RADIUS_CARD_DP.dp)),
         content = content
     )
 }
 
 // the line height of the system font
-private fun textStyle(size: Float, weight: FontWeight) = TextStyle(fontSize = size.sp, lineHeight = 1.32.em, fontWeight = weight)
+internal fun textStyle(size: Float, weight: FontWeight) = TextStyle(fontSize = size.sp, lineHeight = (size * 1.32f).sp, fontWeight = weight)
 
 const val previewDark = true

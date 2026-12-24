@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.screens
 
+import helium314.keyboard.settings.dialogs.fieldShape
+import helium314.keyboard.settings.dialogs.fieldColors
 import android.content.ContentResolver
 import android.content.Context
 import android.database.Cursor
@@ -114,8 +116,9 @@ private fun EditWordDialog(word: Word, locale: Locale?, onDismissRequest: () -> 
         onDismissRequest = onDismissRequest,
         onConfirmed = { save() },
         checkOk = { newWord.word.isNotBlank() && wordValid },
+        scrollContent = true,
         confirmButtonText = stringResource(R.string.save),
-        neutralButtonText = stringResource(R.string.delete),
+        neutralButtonText = if (word.word.isEmpty()) null else stringResource(R.string.delete), // nothing to delete yet
         onNeutral = {
             deleteWord(word, locale, ctx.contentResolver) // delete the originally selected word
             onDismissRequest()
@@ -137,6 +140,8 @@ private fun EditWordDialog(word: Word, locale: Locale?, onDismissRequest: () -> 
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextField(
+                    shape = fieldShape,
+                    colors = fieldColors(),
                     value = newWord.word,
                     onValueChange = { newWord = newWord.copy(word = it) },
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
@@ -152,6 +157,8 @@ private fun EditWordDialog(word: Word, locale: Locale?, onDismissRequest: () -> 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.user_dict_settings_add_shortcut_option_name), Modifier.fillMaxWidth(0.3f))
                     TextField(
+                        shape = fieldShape,
+                        colors = fieldColors(),
                         value = newWord.shortcut ?: "",
                         onValueChange = { newWord = newWord.copy(shortcut = it.ifBlank { null }) },
                         label = { Text(stringResource(R.string.user_dict_settings_add_shortcut_hint))},
@@ -162,8 +169,10 @@ private fun EditWordDialog(word: Word, locale: Locale?, onDismissRequest: () -> 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.user_dict_settings_add_weight_value), Modifier.fillMaxWidth(0.3f))
                     TextField(
-                        newWord.weight?.toString() ?: "",
-                        {
+                        shape = fieldShape,
+                        colors = fieldColors(),
+                        value = newWord.weight?.toString() ?: "",
+                        onValueChange = {
                             if (it.isBlank())
                                 newWord = newWord.copy(weight = null)
                             else if ((it.toIntOrNull() ?: -1) in 0..255)

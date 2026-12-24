@@ -94,6 +94,8 @@ fun LayoutEditDialog(
                 Text(displayNameValue.text)
             else
                 TextField(
+                    shape = fieldShape,
+                    colors = fieldColors(),
                     value = displayNameValue,
                     onValueChange = { displayNameValue = it },
                     isError = !nameValid,
@@ -119,8 +121,7 @@ fun LayoutEditDialog(
             valid && nameValid // don't allow saving with invalid name, but inform user about issues with layout content
         },
         properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false, dismissOnBackPress = false),
-        modifier = Modifier.windowInsetsPadding(WindowInsets.ime.exclude(WindowInsets.systemBars))
-            .padding(horizontal = 16.dp), // dialog is rather wide, but shouldn't go all the way to the screen edges
+        modifier = Modifier.windowInsetsPadding(WindowInsets.ime.exclude(WindowInsets.systemBars)),
         reducePadding = true,
     )
 }

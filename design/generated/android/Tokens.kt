@@ -39,11 +39,15 @@ object Tokens {
     const val SHAPE_RADIUS_PANEL_DP = 22.7f
     const val SHAPE_RADIUS_CARD_DP = 20.6f
     const val SHAPE_RADIUS_KEY_DP = 12f
+    const val SHAPE_RADIUS_DIALOG_DP = 31f
+    const val SHAPE_RADIUS_BUTTON_DP = 17f
     const val TYPE_TITLE_SP = 29f
     const val TYPE_BAR_TITLE_SP = 17f
     const val TYPE_BODY_SP = 16.5f
     const val TYPE_SECONDARY_SP = 12.5f
     const val TYPE_TAB_SP = 11f
+    const val SIZE_DIALOG_BUTTON_DP = 49f
+    const val SIZE_SLIDER_HEIGHT_DP = 28f
     const val SIZE_SWITCH_WIDTH_DP = 48.6f
     const val SIZE_SWITCH_HEIGHT_DP = 27.7f
     const val SIZE_SWITCH_THUMB_DP = 20.3f
