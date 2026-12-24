@@ -68,6 +68,7 @@
     <string name="more_keys_strip_description">Más teclas</string>
     <string name="number_row">Fila de números</string>
     <string name="settings_category_clipboard_history">Historial del portapapeles</string>
+    <string name="clipboard_empty">Lo que copies aparecerá aquí</string>
     <string name="enable_clipboard_history">Recordar lo que copias</string>
     <string name="enable_clipboard_history_summary">Si está desactivado, el botón del portapapeles solo pega lo último que copiaste</string>
     <string name="select_input_method">"Selecciona un método de entrada"</string>
