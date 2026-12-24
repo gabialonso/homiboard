@@ -2,13 +2,25 @@
 package helium314.keyboard.design
 
 object Tokens {
-    const val COLOR_PANEL_LIGHT = 0xFFF3EDF7.toInt() // PENDIENTE
-    const val COLOR_PANEL_DARK = 0xFF211F26.toInt() // PENDIENTE
-    const val EFFECT_GLASS_TINT_ALPHA_LIGHT = 1.0f // PENDIENTE
-    const val EFFECT_GLASS_TINT_ALPHA_DARK = 1.0f // PENDIENTE
-    const val EFFECT_GLASS_EDGE_ALPHA_LIGHT = 0.0f // PENDIENTE
-    const val EFFECT_GLASS_EDGE_ALPHA_DARK = 0.0f // PENDIENTE
-    const val EFFECT_BLUR_RADIUS_DP = 25f // PENDIENTE
-    const val SHAPE_RADIUS_PANEL_DP = 28f // PENDIENTE
+    const val COLOR_PANEL_LIGHT = 0xFFF3F3F3.toInt()
+    const val COLOR_PANEL_DARK = 0xFF1C1C1C.toInt()
+    const val COLOR_POPUP_LIGHT = 0xFFFFFFFF.toInt()
+    const val COLOR_POPUP_DARK = 0xFF242424.toInt()
+    const val COLOR_TEXT_LIGHT = 0xFF000000.toInt()
+    const val COLOR_TEXT_DARK = 0xFFFFFFFF.toInt()
+    const val COLOR_HINT_ALPHA = 0.69f
+    const val COLOR_PRESSED_LIGHT = 0x1E000000.toInt()
+    const val COLOR_PRESSED_DARK = 0x23FFFFFF.toInt()
+    const val EFFECT_GLASS_PANEL_ALPHA_LIGHT = 0.6f
+    const val EFFECT_GLASS_PANEL_ALPHA_DARK = 0.71f
+    const val EFFECT_GLASS_KEY_ALPHA_TOP_LIGHT = 0.91f
+    const val EFFECT_GLASS_KEY_ALPHA_TOP_DARK = 0.113f
+    const val EFFECT_GLASS_KEY_ALPHA_BOTTOM_LIGHT = 0.95f
+    const val EFFECT_GLASS_KEY_ALPHA_BOTTOM_DARK = 0.143f
+    val EFFECT_GLASS_RIM_ALPHA_LIGHT = floatArrayOf(0.763f, 0.298f, 0.2f, 0.268f, 0.436f, 0.519f, 0.402f, 0.25f, 0.21f, 0.41f, 0.858f, 0.99f)
+    val EFFECT_GLASS_RIM_ALPHA_DARK = floatArrayOf(0.284f, 0.08f, 0.033f, 0.062f, 0.13f, 0.166f, 0.118f, 0.054f, 0.039f, 0.124f, 0.324f, 0.408f)
+    const val EFFECT_GLASS_RIM_WIDTH_DP = 0.9f
+    const val EFFECT_BLUR_RADIUS_DP = 41.6f
+    const val SHAPE_RADIUS_PANEL_DP = 22.7f
     const val SHAPE_RADIUS_KEY_DP = 12f // PENDIENTE
 }

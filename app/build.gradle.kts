@@ -73,6 +73,8 @@ android {
         }
     }
 
+    sourceSets.getByName("main").kotlin.directories.add("../design/generated/android")
+
     buildFeatures {
         viewBinding = true
         buildConfig = true
@@ -116,6 +118,12 @@ android {
         abortOnError = true
     }
 }
+
+// colors and sizes in final builds must be measured, see design/tokens/tokens.json
+val checkDesignTokens = tasks.register<Exec>("checkDesignTokens") {
+    commandLine("python3", "../design/tools/generate_tokens.py", "--check", "--release")
+}
+tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(checkDesignTokens) }
 
 dependencies {
     // androidx

@@ -3,35 +3,28 @@ package helium314.keyboard.latin.glass
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.LinearGradient
 import android.graphics.Outline
-import android.graphics.Paint
-import android.graphics.Shader
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.view.WindowInsets
-import androidx.core.graphics.ColorUtils
+import helium314.keyboard.design.Tokens
 import helium314.keyboard.latin.common.GlassColors
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.Log
 
 /**
- * The sheet behind the keyboard when using the glass theme: tint, sheen and a lit edge
+ * The sheet behind the keyboard when using the glass theme: tint and a lit edge
  * on top of the system blur (see [BlurWindow]).
  * It is separate from the views showing keys, so it is not drawn again when a key is pressed.
  */
 class GlassPanelView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     private val density = resources.displayMetrics.density
-    private val radius = CORNER_RADIUS_DP * density
+    private val radius = Tokens.SHAPE_RADIUS_PANEL_DP * density
     private val sheet = GradientDrawable()
-    private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = density
-    }
+    private var rim: GlassRim? = null
     private var blurWindow: BlurWindow? = null
     private var applied: Pair<Boolean, Boolean>? = null // night, blur
 
@@ -62,14 +55,13 @@ class GlassPanelView(context: Context, attrs: AttributeSet?) : View(context, att
         clear()
         applied = colors.isNight to blur
         setMaterial(colors, blur)
-        if (blur) updateBlurWindow { BlurWindow(this, radius, (BLUR_RADIUS_DP * density).toInt()) }
+        if (blur) updateBlurWindow { BlurWindow(this, radius, (Tokens.EFFECT_BLUR_RADIUS_DP * density).toInt()) }
         Log.i(TAG, "night: ${colors.isNight}, blur: ${blurWindow != null}")
     }
 
     private fun setMaterial(colors: GlassColors, blur: Boolean) {
-        val color = if (blur) colors.panelTint else colors.panelColor
-        sheet.colors = intArrayOf(ColorUtils.compositeColors(colors.panelSheen, color), color, color)
-        edge.shader = LinearGradient(0f, 0f, 0f, 2 * radius, colors.panelEdge, Color.TRANSPARENT, Shader.TileMode.CLAMP)
+        sheet.setColor(if (blur) colors.panelTint else colors.panelColor)
+        rim = colors.createRim(radius, density)
         invalidate()
     }
 
@@ -82,8 +74,7 @@ class GlassPanelView(context: Context, attrs: AttributeSet?) : View(context, att
     }
 
     override fun onDraw(canvas: Canvas) {
-        val inset = edge.strokeWidth / 2
-        canvas.drawRoundRect(inset, inset, width - inset, height + hiddenHeight() - inset, radius - inset, radius - inset, edge)
+        rim?.draw(canvas, width, height + hiddenHeight())
     }
 
     override fun onAttachedToWindow() {
@@ -129,7 +120,5 @@ class GlassPanelView(context: Context, attrs: AttributeSet?) : View(context, att
 
     companion object {
         private const val TAG = "GlassPanelView"
-        private const val CORNER_RADIUS_DP = 28f
-        private const val BLUR_RADIUS_DP = 40f
     }
 }

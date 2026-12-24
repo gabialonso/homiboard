@@ -15,6 +15,10 @@ class GenerateTokensTest(unittest.TestCase):
         source = generate({"panel": {"value": "#C01B1B1D", "status": "medido"}}, release=True)
         self.assertIn("const val PANEL = 0xC01B1B1D.toInt()\n", source)
 
+    def test_list(self):
+        source = generate({"rim": {"value": [0.4, 0.1], "status": "medido"}}, release=True)
+        self.assertIn("val RIM = floatArrayOf(0.4f, 0.1f)\n", source)
+
     def test_pending_uses_marked_baseline_in_debug(self):
         source = generate(token(value=None, status="pendiente", baseline=12), release=False)
         self.assertIn("const val SHAPE_RADIUS_DP = 12f // PENDIENTE\n", source)

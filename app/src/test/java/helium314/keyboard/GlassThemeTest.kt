@@ -2,12 +2,15 @@
 package helium314.keyboard
 
 import android.app.Activity
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.widget.FrameLayout
 import androidx.core.content.edit
 import androidx.core.graphics.ColorUtils
+import helium314.keyboard.design.Tokens
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.KeyboardTheme
 import helium314.keyboard.latin.InputView
@@ -16,6 +19,8 @@ import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.common.GlassColors
 import helium314.keyboard.latin.glass.BlurWindow
+import helium314.keyboard.latin.glass.GlassKeyDrawable
+import helium314.keyboard.latin.glass.GlassRim
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.setFloatingKeyboardEnabled
 import helium314.keyboard.latin.utils.prefs
@@ -23,6 +28,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowLooper
 import org.robolectric.shadows.ShadowSystemProperties
@@ -35,6 +41,7 @@ import kotlin.test.assertTrue
 /** There is no blur in most of these tests, so they are about the fallback, which must never leave keys without a background. */
 @RunWith(RobolectricTestRunner::class)
 @Config(shadows = [ShadowInputMethodService::class])
+@GraphicsMode(GraphicsMode.Mode.NATIVE) // for looking at pixels
 class GlassThemeTest {
     init {
         // read once by the framework, without this it ignores blur
@@ -77,6 +84,21 @@ class GlassThemeTest {
         assertFalse(ShadowDialog.getLatestDialog().isShowing)
     }
 
+    @Test fun keysAreLitFromTheTopLeft() {
+        val key = drawKey(Color.argb(30, 255, 255, 255))
+        val topLeft = Color.alpha(key.getPixel(6, 6))
+        val bottomRight = Color.alpha(key.getPixel(93, 143))
+        val topRight = Color.alpha(key.getPixel(93, 6))
+        val inside = Color.alpha(key.getPixel(50, 75))
+        assertTrue(topLeft > bottomRight && bottomRight > topRight && topRight > inside, "$topLeft $bottomRight $topRight $inside")
+        assertEquals(key.getPixel(30, 0), key.getPixel(70, 0), "light must be even along straight edges")
+    }
+
+    @Test fun keysWithoutBackgroundHaveNoRim() {
+        val key = drawKey(Color.TRANSPARENT)
+        assertEquals(0, Color.alpha(key.getPixel(50, 0)))
+    }
+
     @Test fun actionKeyIsReadable() {
         for (night in listOf(true, false)) {
             val colors = GlassColors.create(latinIME, KeyboardTheme.STYLE_ROUNDED, true, night)
@@ -97,9 +119,16 @@ class GlassThemeTest {
         }
     }
 
+    private fun drawKey(color: Int): Bitmap {
+        val rim = GlassRim(20f, 3f, Tokens.EFFECT_GLASS_RIM_ALPHA_DARK)
+        val bitmap = Bitmap.createBitmap(100, 150, Bitmap.Config.ARGB_8888)
+        GlassKeyDrawable(color, color, Color.TRANSPARENT, rim).apply { setBounds(0, 0, 100, 150) }.draw(Canvas(bitmap))
+        return bitmap
+    }
+
     private fun assertOpaque(panel: View) {
         assertEquals(View.VISIBLE, panel.visibility)
-        (panel.background as GradientDrawable).colors!!.forEach { assertEquals(255, Color.alpha(it)) }
+        assertEquals(255, Color.alpha((panel.background as GradientDrawable).color!!.defaultColor))
     }
 
     private fun showKeyboard(): View {

@@ -22,21 +22,24 @@ import androidx.core.graphics.BlendModeCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.graphics.drawable.toBitmap
+import helium314.keyboard.design.Tokens
 import helium314.keyboard.keyboard.KeyboardTheme.Companion.STYLE_HOLO
 import helium314.keyboard.keyboard.KeyboardTheme.Companion.STYLE_MATERIAL
-import helium314.keyboard.latin.common.ColorType.*
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.common.ColorType.*
+import helium314.keyboard.latin.glass.GlassKeyDrawable
+import helium314.keyboard.latin.glass.GlassRim
+import helium314.keyboard.latin.settings.Defaults
+import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.adjustLuminosityAndKeepAlpha
 import helium314.keyboard.latin.utils.brighten
 import helium314.keyboard.latin.utils.brightenOrDarken
 import helium314.keyboard.latin.utils.darken
 import helium314.keyboard.latin.utils.isBrightColor
 import helium314.keyboard.latin.utils.isDarkColor
+import helium314.keyboard.latin.utils.prefs
 import java.util.EnumMap
 import androidx.core.graphics.drawable.toDrawable
-import helium314.keyboard.latin.settings.Defaults
-import helium314.keyboard.latin.settings.Settings
-import helium314.keyboard.latin.utils.prefs
 
 interface Colors {
     // these theme parameters should no be in here, but are still used
@@ -623,19 +626,18 @@ private fun activatedStateList(activated: Int, normal: Int): ColorStateList {
 
 /** Translucent keys for use on top of [helium314.keyboard.latin.glass.GlassPanelView], which provides the background */
 class GlassColors private constructor(
-    private val base: AllColors, private val accent: Int, private val keyRadius: Float, val isNight: Boolean
+    private val base: AllColors, private val accent: Int, private val density: Float, val isNight: Boolean
 ) : Colors by base {
     /** opaque color of the panel, for when the glass is not available */
     val panelColor = getPanelColor(isNight)
 
     /** color of the panel on top of the blurred app, must be dense enough for reading keys on any app */
-    val panelTint = ColorUtils.setAlphaComponent(panelColor, if (isNight) 0xB4 else 0x99)
+    val panelTint = withAlpha(panelColor,
+        if (isNight) Tokens.EFFECT_GLASS_PANEL_ALPHA_DARK else Tokens.EFFECT_GLASS_PANEL_ALPHA_LIGHT)
 
-    /** light reflected by the upper part of the panel */
-    val panelSheen = if (isNight) 0x0FFFFFFF else 0x40FFFFFF
-
-    /** light caught by the upper edge of the panel */
-    val panelEdge = if (isNight) 0x59FFFFFF else 0xE6FFFFFF.toInt()
+    /** light caught by the edge of the panel and the keys */
+    fun createRim(radius: Float, density: Float) = GlassRim(radius, Tokens.EFFECT_GLASS_RIM_WIDTH_DP * density,
+        if (isNight) Tokens.EFFECT_GLASS_RIM_ALPHA_DARK else Tokens.EFFECT_GLASS_RIM_ALPHA_LIGHT)
 
     override fun haveColorsChanged(context: Context) = accent != getAccent(context, isNight)
 
@@ -661,42 +663,31 @@ class GlassColors private constructor(
 
     // The default drawables consist of several layers, which are visible as such if they are translucent.
     override fun selectAndColorDrawable(attr: TypedArray, color: ColorType): Drawable = when (color) {
-        KEY_BACKGROUND, SPACE_BAR_BACKGROUND, FUNCTIONAL_KEY_BACKGROUND, ACTION_KEY_BACKGROUND -> GradientDrawable().apply {
-            cornerRadius = keyRadius
-            val normal = get(color)
-            val pressed = if (color == ACTION_KEY_BACKGROUND) brightenOrDarken(normal, true)
-                else ColorUtils.compositeColors(pressedOverlay(isNight), normal)
-            setColor(ColorStateList(
-                arrayOf(
-                    intArrayOf(android.R.attr.state_pressed),
-                    intArrayOf(android.R.attr.state_empty),
-                    intArrayOf()
-                ),
-                intArrayOf(pressed, Color.TRANSPARENT, normal)
-            ))
+        KEY_BACKGROUND, SPACE_BAR_BACKGROUND, FUNCTIONAL_KEY_BACKGROUND, ACTION_KEY_BACKGROUND -> {
+            val bottom = get(color)
+            // the action key has a solid color, the others let the panel through
+            val top = if (color == ACTION_KEY_BACKGROUND || Color.alpha(bottom) == 0) bottom
+                else withAlpha(bottom, if (isNight) Tokens.EFFECT_GLASS_KEY_ALPHA_TOP_DARK else Tokens.EFFECT_GLASS_KEY_ALPHA_TOP_LIGHT)
+            GlassKeyDrawable(top, bottom, pressedOverlay(isNight), createRim(Tokens.SHAPE_RADIUS_KEY_DP * density, density))
         }
         else -> super.selectAndColorDrawable(attr, color)
     }
 
     companion object {
-        private const val KEY_RADIUS_DP = 10f
-
         fun create(context: Context, themeStyle: String, hasKeyBorders: Boolean, isNight: Boolean): GlassColors {
             val accent = getAccent(context, isNight)
-            val text = if (isNight) Color.WHITE else 0xFF111111.toInt()
-            val hint = ColorUtils.setAlphaComponent(text, 0xB0)
-            val key = if (isNight) 0x26FFFFFF else 0xB3FFFFFF.toInt()
-            val functionalKey = if (isNight) 0x12FFFFFF else 0x66FFFFFF
+            val text = if (isNight) Tokens.COLOR_TEXT_DARK else Tokens.COLOR_TEXT_LIGHT
+            val hint = withAlpha(text, Tokens.COLOR_HINT_ALPHA)
+            val key = withAlpha(Color.WHITE,
+                if (isNight) Tokens.EFFECT_GLASS_KEY_ALPHA_BOTTOM_DARK else Tokens.EFFECT_GLASS_KEY_ALPHA_BOTTOM_LIGHT)
             // these are shown in separate windows or on top of keys, so there is no glass behind them
-            val popup = if (isNight) 0xFF343436.toInt() else 0xFFFAFAFB.toInt()
+            val popup = if (isNight) Tokens.COLOR_POPUP_DARK else Tokens.COLOR_POPUP_LIGHT
             val onAccent = listOf(Color.BLACK, Color.WHITE).maxBy { ColorUtils.calculateContrast(it, accent) }
             val colors = EnumMap<ColorType, Int>(ColorType::class.java)
             ColorType.entries.forEach {
                 colors[it] = when (it) {
-                    KEY_BACKGROUND -> if (hasKeyBorders) key else Color.TRANSPARENT
-                    FUNCTIONAL_KEY_BACKGROUND -> if (hasKeyBorders) functionalKey else Color.TRANSPARENT
-                    SPACE_BAR_BACKGROUND, CLIPBOARD_SUGGESTION_BACKGROUND -> key
-                    EMOJI_SEARCH_BACKGROUND -> functionalKey
+                    KEY_BACKGROUND, FUNCTIONAL_KEY_BACKGROUND -> if (hasKeyBorders) key else Color.TRANSPARENT
+                    SPACE_BAR_BACKGROUND, CLIPBOARD_SUGGESTION_BACKGROUND, EMOJI_SEARCH_BACKGROUND -> key
                     TOOL_BAR_EXPAND_KEY_BACKGROUND -> Color.TRANSPARENT
                     ACTION_KEY_BACKGROUND, ACTION_KEY_POPUP_KEYS_BACKGROUND, GESTURE_TRAIL, EMOJI_CATEGORY_SELECTED,
                         CLIPBOARD_PIN, TOOL_BAR_KEY_ENABLED_BACKGROUND -> accent
@@ -710,13 +701,15 @@ class GlassColors private constructor(
                     else -> text
                 }
             }
-            val radius = KEY_RADIUS_DP * context.resources.displayMetrics.density
-            return GlassColors(AllColors(colors, themeStyle, hasKeyBorders, null), accent, radius, isNight)
+            return GlassColors(AllColors(colors, themeStyle, hasKeyBorders, null), accent,
+                context.resources.displayMetrics.density, isNight)
         }
 
-        private fun getPanelColor(isNight: Boolean) = if (isNight) 0xFF1B1B1D.toInt() else 0xFFE4E3E6.toInt()
+        private fun getPanelColor(isNight: Boolean) = if (isNight) Tokens.COLOR_PANEL_DARK else Tokens.COLOR_PANEL_LIGHT
 
-        private fun pressedOverlay(isNight: Boolean) = if (isNight) 0x4DFFFFFF else 0x26000000
+        private fun pressedOverlay(isNight: Boolean) = if (isNight) Tokens.COLOR_PRESSED_DARK else Tokens.COLOR_PRESSED_LIGHT
+
+        private fun withAlpha(color: Int, alpha: Float) = ColorUtils.setAlphaComponent(color, (alpha * 255).toInt())
 
         private fun getAccent(context: Context, isNight: Boolean) = ContextCompat.getColor(
             context, if (isNight) android.R.color.system_accent1_200 else android.R.color.system_accent1_600
