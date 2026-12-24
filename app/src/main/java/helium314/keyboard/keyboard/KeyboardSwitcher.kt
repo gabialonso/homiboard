@@ -15,6 +15,7 @@ import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewStub
 import android.view.ViewGroup.MarginLayoutParams
 import android.view.animation.AnimationUtils
 import android.view.inputmethod.EditorInfo
@@ -66,7 +67,7 @@ class KeyboardSwitcher private constructor() {
     // the inflated views are not accessible from the binding (really?), so we manage them separately
     private val InputViewBinding.clipboardHistoryView: ClipboardHistoryView get() {
         clipboardHistory?.let { return it }
-        val view = mainKeyboardFrame.clipboardHistory.inflate() as ClipboardHistoryView
+        val view = mainKeyboardFrame.clipboardHistory.inflateWithInsets() as ClipboardHistoryView
         view.setHardwareAcceleratedDrawingEnabled(isHardwareAcceleratedDrawingEnabled)
         view.keyboardActionListener = latinIME.mKeyboardActionListener
         latinIME.prefs().registerOnSharedPreferenceChangeListener(view)
@@ -76,7 +77,7 @@ class KeyboardSwitcher private constructor() {
     private var clipboardHistory: ClipboardHistoryView? = null
     private val InputViewBinding.emojiPalettesView: EmojiPalettesView get() {
         emojiPalettes?.let { return it }
-        val view = mainKeyboardFrame.emojiPalettes.inflate() as EmojiPalettesView
+        val view = mainKeyboardFrame.emojiPalettes.inflateWithInsets() as EmojiPalettesView
         view.setHardwareAcceleratedDrawingEnabled(isHardwareAcceleratedDrawingEnabled)
         view.setKeyboardActionListener(latinIME.mKeyboardActionListener)
         emojiPalettes = view
@@ -715,3 +716,6 @@ class KeyboardSwitcher private constructor() {
         private val InputViewBinding.stripContainer get() = mainKeyboardFrame.stripContainer.root
     }
 }
+
+/** Views that are added late don't get the insets on their own, and would end up below the navigation bar. */
+internal fun ViewStub.inflateWithInsets(): View = inflate().also { it.requestApplyInsets() }
