@@ -22,8 +22,6 @@
         name="Keyboard.Rounded_Base"
         parent="Keyboard"
     >
-        <!-- This should be aligned with KeyboardTheme.THEME_ID_* -->
-        <item name="themeId">RoundedBase</item>
     </style>
 
     <style

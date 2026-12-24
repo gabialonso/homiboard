@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.keyboard.KeyboardTheme
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.FileUtils
 import helium314.keyboard.latin.settings.Defaults
@@ -45,9 +46,9 @@ fun BackgroundImagePref(setting: Setting, isLandscape: Boolean) {
     val b = (ctx.getActivity() as? SettingsActivity)?.prefChanged?.collectAsState()
     if ((b?.value ?: 0) < 0) // necessary to reload dayNightPref
         Log.v("irrelevant", "stupid way to trigger recomposition on preference change")
-    val dayNightPref = ctx.prefs().getBoolean(Settings.PREF_THEME_DAY_NIGHT, Defaults.PREF_THEME_DAY_NIGHT)
-    if (!dayNightPref)
-        isNight = false
+    val themeMode = ctx.prefs().getString(Settings.PREF_THEME_MODE, Defaults.PREF_THEME_MODE)
+    if (themeMode != KeyboardTheme.MODE_AUTO)
+        isNight = themeMode == KeyboardTheme.MODE_DARK
     val scope = rememberCoroutineScope { Dispatchers.IO }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode != Activity.RESULT_OK) return@rememberLauncherForActivityResult
@@ -64,7 +65,7 @@ fun BackgroundImagePref(setting: Setting, isLandscape: Boolean) {
     Preference(
         name = setting.title,
         onClick = {
-            if (dayNightPref) {
+            if (themeMode == KeyboardTheme.MODE_AUTO) {
                 showDayNightDialog = true
             } else if (!getFile().exists()) {
                 launcher.launch(intent)

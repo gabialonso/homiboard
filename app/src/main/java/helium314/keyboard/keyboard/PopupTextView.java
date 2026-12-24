@@ -46,7 +46,7 @@ public class PopupTextView extends TextView implements PopupKeysPanel {
         Settings.getValues().mColors.setBackground(this, ColorType.KEY_PREVIEW_BACKGROUND);
         setTextColor(drawParams.mPreviewTextColor);
         setTextSize(TypedValue.COMPLEX_UNIT_PX, key.selectHintTextSize(drawParams) << 1);
-        KeyboardTypeface.applyToTextView(this, this.getText(), key.selectTypeface(drawParams));
+        setTypeface(key.selectTypeface(drawParams));
     }
 
     @Override

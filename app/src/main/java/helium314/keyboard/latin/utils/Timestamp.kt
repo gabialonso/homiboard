@@ -10,7 +10,7 @@ import java.util.Calendar
 fun getTimestamp(context: Context): String = getTimestampFormatter(context).format(Calendar.getInstance().time)
 
 fun getTimestampFormatter(context: Context): SimpleDateFormat {
-    val format = context.prefs().getString(Settings.PREF_TIMESTAMP_FORMAT, Defaults.PREF_TIMESTAMP_FORMAT)
+    val format = Defaults.PREF_TIMESTAMP_FORMAT
     return runCatching<SimpleDateFormat> { SimpleDateFormat(format, Settings.getValues().mLocale) }.getOrNull()
         ?: SimpleDateFormat(Defaults.PREF_TIMESTAMP_FORMAT, Settings.getValues().mLocale)
 }

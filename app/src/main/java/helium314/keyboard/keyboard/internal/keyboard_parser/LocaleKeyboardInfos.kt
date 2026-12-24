@@ -246,11 +246,6 @@ class LocaleKeyboardInfos(dataStream: InputStream?, locale: Locale) {
 
         // probably could be improved and extended, currently this is what's done in key_styles_currency.xml
         private fun getCurrencyKey(locale: Locale): Pair<String, List<String>> {
-            Settings.getInstance().readCustomCurrencyKey().takeIf { it.isNotBlank() }?.let { currency ->
-                val split = currency.trim().splitOnWhitespace()
-                if (split.isNotEmpty())
-                    return split[0] to (split.toSet() + genericCurrencyPopupKeys).filterNot { it == split[0] }.take(6)
-            }
             if (locale.country.matches(euroCountries))
                 return euro
             if (locale.toString().matches(euroLocales))

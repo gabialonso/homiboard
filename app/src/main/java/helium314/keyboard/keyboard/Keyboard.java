@@ -45,7 +45,6 @@ import java.util.List;
 public class Keyboard {
     @NonNull
     public final KeyboardId mId;
-    public final int mThemeId;
 
     /** Total height of the keyboard, including the padding and keys */
     public final int mOccupiedHeight;
@@ -93,7 +92,6 @@ public class Keyboard {
 
     public Keyboard(@NonNull final KeyboardParams params) {
         mId = params.mId;
-        mThemeId = params.mThemeId;
         mOccupiedHeight = params.mOccupiedHeight;
         mOccupiedWidth = params.mOccupiedWidth;
         mBaseHeight = params.mBaseHeight;
@@ -119,7 +117,6 @@ public class Keyboard {
 
     protected Keyboard(@NonNull final Keyboard keyboard) {
         mId = keyboard.mId;
-        mThemeId = keyboard.mThemeId;
         mOccupiedHeight = keyboard.mOccupiedHeight;
         mOccupiedWidth = keyboard.mOccupiedWidth;
         mBaseHeight = keyboard.mBaseHeight;

@@ -101,7 +101,7 @@ fun loadEmojiDefaultVersionsAndPopupSpecs(context: Context) {
 }
 
 private fun loadEmojiDefaultVersionsAndPopupSpecs(context: Context, category2EmojiLines: List<String>?) {
-    val defaultTone = context.prefs().getString(Settings.PREF_EMOJI_SKIN_TONE, Defaults.PREF_EMOJI_SKIN_TONE)
+    val defaultTone = Defaults.PREF_EMOJI_SKIN_TONE
     if (defaultSkinTone == defaultTone) {
         return
     }

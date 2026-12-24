@@ -32,7 +32,6 @@
     <fraction name="config_key_horizontal_gap_holo">1.27%p</fraction>
     <!-- config_popup_keys_keyboard_key_height x -0.5 -->
     <dimen name="config_popup_keys_keyboard_vertical_correction_holo">-26.4dp</dimen>
-    <dimen name="config_key_preview_offset_holo">40.0dp</dimen>
     <dimen name="config_key_preview_offset_lxx">0dp</dimen>
     <fraction name="config_key_preview_text_ratio">60%</fraction>
     <fraction name="config_key_letter_ratio_holo">55%</fraction>

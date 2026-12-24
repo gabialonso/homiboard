@@ -26,7 +26,6 @@ import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import helium314.keyboard.event.Event
 import helium314.keyboard.keyboard.KeyboardLayoutSet.Companion.KeyboardLayoutSetException
-import helium314.keyboard.keyboard.KeyboardTheme.Companion.getKeyboardTheme
 import helium314.keyboard.keyboard.clipboard.ClipboardHistoryView
 import helium314.keyboard.keyboard.emoji.EmojiPalettesView
 import helium314.keyboard.keyboard.internal.KeyboardState
@@ -136,7 +135,7 @@ class KeyboardSwitcher private constructor() {
         if (themeNeedsReload) // necessary in some cases (e.g. theme switch) when themeNeedsReload is set before first keyboard load
             Settings.getInstance().loadSettings(displayContext, Settings.getValues().mLocale, Settings.getValues().mInputAttributes)
 
-        updateKeyboardThemeAndContextThemeWrapper(displayContext, getKeyboardTheme(displayContext))
+        updateKeyboardThemeAndContextThemeWrapper(displayContext)
         val inputView = InputViewBinding.inflate(LayoutInflater.from(themeContext))
         this.inputView = inputView
         emojiPalettes = null
@@ -168,7 +167,7 @@ class KeyboardSwitcher private constructor() {
     }
 
     fun updateKeyboardTheme(displayContext: Context) {
-        val themeUpdated = updateKeyboardThemeAndContextThemeWrapper(displayContext, getKeyboardTheme(displayContext))
+        val themeUpdated = updateKeyboardThemeAndContextThemeWrapper(displayContext)
         if (themeUpdated) {
             val settings = Settings.getInstance()
             settings.loadSettings(displayContext, settings.current.mLocale, settings.current.mInputAttributes)
@@ -180,26 +179,22 @@ class KeyboardSwitcher private constructor() {
     }
 
     // variables to determine whether a reload is necessary (usually because of theme switch)
-    private var keyboardTheme: KeyboardTheme? = null
     private var currentUiMode = 0
     private var currentOrientation = 0
     private var currentDpi = 0
     private var themeNeedsReload = false
-    private fun updateKeyboardThemeAndContextThemeWrapper(context: Context, theme: KeyboardTheme): Boolean {
+    private fun updateKeyboardThemeAndContextThemeWrapper(context: Context): Boolean {
         val res = context.resources
         val conf = res.configuration
         if (themeNeedsReload
-            || theme != keyboardTheme
             || currentDpi != res.displayMetrics.densityDpi
             || currentOrientation != conf.orientation
             || (currentUiMode and Configuration.UI_MODE_NIGHT_MASK) != (conf.uiMode and Configuration.UI_MODE_NIGHT_MASK)
             || inputView == null
             || (themeContext.resources != res)
-            || Settings.getValues().mColors.haveColorsChanged(context)
         ) {
             themeNeedsReload = false
-            keyboardTheme = theme
-            themeContext = ContextThemeWrapper(context, theme.mStyleId)
+            themeContext = ContextThemeWrapper(context, R.style.KeyboardTheme_Rounded_Base_Border)
             currentUiMode = conf.uiMode
             currentOrientation = conf.orientation
             currentDpi = res.displayMetrics.densityDpi
@@ -309,7 +304,6 @@ class KeyboardSwitcher private constructor() {
         PointerTracker.switchTo(inputView.keyboardView)
         inputView.keyboardView.isGone = isGone
         inputView.keyboardFrame.isGone = isGone
-        inputView.wrapperView.isGone = Settings.getInstance().readShowToolbarOnly() && toggleState == KeyboardSwitchState.OTHER
         emojiPalettes?.isGone = true
         emojiPalettes?.stopEmojiPalettes()
         inputView.emojiTabStrip.isGone = true
@@ -323,10 +317,8 @@ class KeyboardSwitcher private constructor() {
         val currentState = keyboardSwitchState
         Log.w(TAG, "onToggleKeyboard() : Current = $currentState : Toggle = $toggleState")
         if (currentState == toggleState) {
-            if (!Settings.getInstance().readShowToolbarOnly()) {
-                latinIME.stopShowingInputView()
-                latinIME.hideWindow()
-            }
+            latinIME.stopShowingInputView()
+            latinIME.hideWindow()
             resetKeyboardStateToAlphabet()
         } else {
             latinIME.startShowingInputView(true)
@@ -538,7 +530,6 @@ class KeyboardSwitcher private constructor() {
             if (KeyboardState.SwitchActions.DEBUG_ACTION) {
                 Log.d(TAG, "setEmojiKeyboard")
             }
-            inputView.wrapperView.isGone = false
             inputView.keyboardFrame.isGone = false
             inputView.keyboardView.isGone = true
             inputView.suggestionStripView.isGone = true
@@ -558,7 +549,6 @@ class KeyboardSwitcher private constructor() {
             if (KeyboardState.SwitchActions.DEBUG_ACTION) {
                 Log.d(TAG, "setClipboardKeyboard")
             }
-            inputView.wrapperView.isGone = false
             inputView.keyboardFrame.isGone = false
             inputView.keyboardView.isGone = true
             inputView.emojiTabStrip.isGone = true

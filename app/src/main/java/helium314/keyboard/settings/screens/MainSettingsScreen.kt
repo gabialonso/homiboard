@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.screens
 
+import android.content.Context
+import android.content.Intent
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -31,20 +33,29 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import helium314.keyboard.design.Tokens
+import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.common.Links
+import helium314.keyboard.latin.settings.Defaults
+import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.NextScreenIcon
 import helium314.keyboard.latin.utils.Theme
 import helium314.keyboard.latin.utils.previewDark
 import helium314.keyboard.settings.LocalTabBarSpace
 import helium314.keyboard.settings.LocalTabVisible
 import helium314.keyboard.settings.SearchSettingsScreen
+import helium314.keyboard.settings.Setting
 import helium314.keyboard.settings.SettingsDestination
 import helium314.keyboard.settings.SettingsTab
+import helium314.keyboard.settings.SettingsWithoutKey
 import helium314.keyboard.settings.TabBar
 import helium314.keyboard.settings.initPreview
+import helium314.keyboard.settings.preferences.BackupRestorePreference
 import helium314.keyboard.settings.preferences.Preference
 import helium314.keyboard.settings.preferences.PreferenceCard
+import helium314.keyboard.settings.preferences.SwitchPreference
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -101,19 +112,60 @@ private fun MoreScreen(onClickBack: () -> Unit) {
     SearchSettingsScreen(
         onClickBack = onClickBack,
         title = stringResource(R.string.settings_tab_more),
-        settings = emptyList(),
+        settings = listOf(
+            Settings.PREF_ENABLE_HARDWARE_KEYBOARD,
+            SettingsWithoutKey.BACKUP_RESTORE,
+            R.string.settings_screen_about,
+            SettingsWithoutKey.VERSION,
+            SettingsWithoutKey.LICENSE,
+            SettingsWithoutKey.GITHUB,
+        ),
         header = {
             PreferenceCard {
-                ScreenLink(R.string.dictionary_settings_category, R.drawable.ic_dictionary, SettingsDestination.Dictionaries)
-                ScreenLink(R.string.settings_screen_secondary_layouts, R.drawable.ic_settings_layout, SettingsDestination.Layouts)
-            }
-            PreferenceCard {
-                ScreenLink(R.string.settings_screen_advanced, R.drawable.ic_settings_advanced, SettingsDestination.Advanced)
-                ScreenLink(R.string.settings_screen_about, R.drawable.ic_settings_about, SettingsDestination.About)
+                ScreenLink(R.string.dictionary_settings_category, null, SettingsDestination.Dictionaries)
+                ScreenLink(R.string.settings_screen_secondary_layouts, null, SettingsDestination.Layouts)
             }
         }
     )
 }
+
+fun createMoreSettings(context: Context) = listOf(
+    Setting(context, Settings.PREF_ENABLE_HARDWARE_KEYBOARD, R.string.prefs_enable_hardware_keyboard) {
+        SwitchPreference(it, Defaults.PREF_ENABLE_HARDWARE_KEYBOARD)
+    },
+    Setting(context, SettingsWithoutKey.BACKUP_RESTORE, R.string.backup_restore_title) {
+        BackupRestorePreference(it)
+    },
+    Setting(context, SettingsWithoutKey.VERSION, R.string.version) {
+        Preference(name = it.title, description = BuildConfig.VERSION_NAME, onClick = { })
+    },
+    Setting(context, SettingsWithoutKey.LICENSE, R.string.license, R.string.gnu_gpl) {
+        val ctx = LocalContext.current
+        Preference(
+            name = it.title,
+            description = it.description,
+            onClick = {
+                val intent = Intent()
+                intent.data = Links.LICENSE.toUri()
+                intent.action = Intent.ACTION_VIEW
+                ctx.startActivity(intent)
+            }
+        )
+    },
+    Setting(context, SettingsWithoutKey.GITHUB, R.string.about_github_link) {
+        val ctx = LocalContext.current
+        Preference(
+            name = it.title,
+            description = it.description,
+            onClick = {
+                val intent = Intent()
+                intent.data = Links.GITHUB.toUri()
+                intent.action = Intent.ACTION_VIEW
+                ctx.startActivity(intent)
+            }
+        )
+    },
+)
 
 @Composable
 fun ScreenLink(title: Int, @DrawableRes icon: Int?, destination: String) {

@@ -164,7 +164,7 @@ abstract class AndroidWordLevelSpellCheckerSession(private val mService: Android
             }
 
             // unknown word -> don't show suggestions if switched off
-            if (!mService.prefs().getBoolean(Settings.PREF_SPELLCHECK_SUGGEST, Defaults.PREF_SPELLCHECK_SUGGEST))
+            if (!Defaults.PREF_SPELLCHECK_SUGGEST)
                 return AndroidSpellCheckerService.getTypoNoUiSuggestions()
 
             val keyboard = mService.getKeyboardForLocale(locale)

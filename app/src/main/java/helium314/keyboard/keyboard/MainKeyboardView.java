@@ -152,8 +152,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         PointerTracker.init(mainKeyboardViewAttr, mTimerHandler, this /* DrawingProxy */);
 
         final SharedPreferences prefs = KtxKt.prefs(context);
-        final boolean forceNonDistinctMultitouch = prefs.getBoolean(
-                DebugSettings.PREF_FORCE_NON_DISTINCT_MULTITOUCH, Defaults.PREF_FORCE_NON_DISTINCT_MULTITOUCH);
+        final boolean forceNonDistinctMultitouch = Defaults.PREF_FORCE_NON_DISTINCT_MULTITOUCH;
         final boolean hasDistinctMultitouch = context.getPackageManager()
                 .hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN_MULTITOUCH_DISTINCT)
                 && !forceNonDistinctMultitouch;
@@ -817,7 +816,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
             spaceText = customText;
         } else
             spaceText = layoutLanguageOnSpacebar(paint, keyboard.mId.getSubtype(), width);
-        paint.setTypeface(KeyboardTypeface.resolve(spaceText, Typeface.DEFAULT));
+        paint.setTypeface(Typeface.DEFAULT);
         // Draw language text with shadow
         final float descent = paint.descent();
         final float textHeight = -paint.ascent() + descent;

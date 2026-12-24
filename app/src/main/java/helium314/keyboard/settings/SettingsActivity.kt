@@ -115,9 +115,7 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
                                     },
                                 )
                                 settingsContainer[Settings.PREF_USE_CONTACTS]!!.Preference()
-                                settingsContainer[Settings.PREF_USE_APPS]!!.Preference()
                                 settingsContainer[Settings.PREF_BLOCK_POTENTIALLY_OFFENSIVE]!!.Preference()
-                                settingsContainer[Settings.PREF_SPELLCHECK_SUGGEST]!!.Preference()
                             }
                         }
                     else if (showWelcomeWizard) {
@@ -177,22 +175,12 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
 
     override fun onPause() {
         super.onPause()
-        setForceTheme(null, null)
         paused = true
     }
 
     override fun onResume() {
         super.onResume()
         paused = false
-    }
-
-    fun setForceTheme(theme: String?, night: Boolean?) {
-        if (paused) return
-        if (forceTheme == theme && forceNight == night)
-            return
-        forceTheme = theme
-        forceNight = night
-        KeyboardSwitcher.getInstance().setThemeNeedsReload()
     }
 
     private fun findCrashReports(onlyUnprotected: Boolean): List<File> {
@@ -233,9 +221,6 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
         // having it in a companion object is not ideal as it will stay in memory even after settings are closed
         // but it's small enough to not care
         lateinit var settingsContainer: SettingsContainer
-
-        var forceNight: Boolean? = null
-        var forceTheme: String? = null
     }
 
     override fun onSharedPreferenceChanged(prefereces: SharedPreferences?, key: String?) {

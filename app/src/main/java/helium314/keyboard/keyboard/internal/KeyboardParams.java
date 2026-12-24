@@ -35,7 +35,6 @@ public class KeyboardParams {
     public static final int DEFAULT_KEYBOARD_ROWS = 4;
 
     public KeyboardId mId;
-    public int mThemeId;
 
     /** Total height and width of the keyboard, including the paddings and keys */
     public int mOccupiedHeight;
@@ -262,7 +261,6 @@ public class KeyboardParams {
             mPopupKeysTemplate = keyboardAttr.getResourceId(R.styleable.Keyboard_popupKeysTemplate, 0);
             mMaxPopupKeysKeyboardColumn = keyAttr.getInt(R.styleable.Keyboard_Key_maxPopupKeysColumn, 5);
 
-            mThemeId = keyboardAttr.getInt(R.styleable.Keyboard_themeId, 0);
             mIconsSet.loadIcons(context);
 
             // touchPositionResId currently is 0 for popups, and touch_position_correction_data_holo for others

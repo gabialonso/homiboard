@@ -70,23 +70,23 @@ fun getResourceSubtypes(resources: Resources): List<InputMethodSubtype> {
 
 fun getHasLocalizedNumberRow(subtype: InputMethodSubtype, prefs: SharedPreferences): Boolean =
     subtype.getExtraValueOf(ExtraValue.LOCALIZED_NUMBER_ROW)?.toBoolean()
-        ?: prefs.getBoolean(Settings.PREF_LOCALIZED_NUMBER_ROW, Defaults.PREF_LOCALIZED_NUMBER_ROW)
+        ?: Defaults.PREF_LOCALIZED_NUMBER_ROW
 
 fun getPopupKeyOrder(subtype: InputMethodSubtype, prefs: SharedPreferences): List<String> {
     val string = subtype.getExtraValueOf(ExtraValue.POPUP_ORDER)
-        ?: prefs.getString(Settings.PREF_POPUP_KEYS_ORDER, Defaults.PREF_POPUP_KEYS_ORDER)!!
+        ?: Defaults.PREF_POPUP_KEYS_ORDER
     return getEnabledPopupKeys(string)
 }
 
 fun getPopupKeyHintOrder(subtype: InputMethodSubtype, prefs: SharedPreferences): List<String> {
     val string = subtype.getExtraValueOf(ExtraValue.HINT_ORDER)
-        ?: prefs.getString(Settings.PREF_POPUP_KEYS_HINT_ORDER, Defaults.PREF_POPUP_KEYS_HINT_ORDER)!!
+        ?: Defaults.PREF_POPUP_KEYS_HINT_ORDER
     return getEnabledPopupKeys(string)
 }
 
 fun getMoreKeys(subtype: InputMethodSubtype, prefs: SharedPreferences, default: String): String =
     subtype.getExtraValueOf(ExtraValue.MORE_POPUPS)
-        ?: prefs.getString(Settings.PREF_MORE_POPUP_KEYS, default)!!
+        ?: default
 
 fun getSecondaryLocales(extraValues: String): List<Locale> =
     extraValues.getExtraValueOf(ExtraValue.SECONDARY_LOCALES)
@@ -113,18 +113,15 @@ class SubtypeState(private val switchToSubtype: (InputMethodSubtype?) -> Unit) {
     // we return to a context that does not provide any hints or per-app saved subtype, or until the user
     // explicitly changes the language/subtype in use.
     // The steps are:
-    // 1. if a subtype was saved for the app, and it matches any of the hint locales, we return it.
-    // 2. if the current subtype matches any of the hint locales, we don't switch.
-    // 3. for each hint locale, if any enabled subtype matches it, we return it.
-    // 4. if a subtype was saved for the app, we fall back on it.
-    // 5. we don't switch.
+    // 1. if the current subtype matches any of the hint locales, we don't switch.
+    // 2. for each hint locale, if any enabled subtype matches it, we return it.
+    // 3. we don't switch.
     fun getSubtypeForLocales(
         richImm: RichInputMethodManager,
-        locales: MutableList<Locale>,
-        subtypeForApp: RichInputMethodSubtype?
+        locales: List<Locale>
     ): InputMethodSubtype? {
         val overridden = overriddenByLocale
-        if (locales.isEmpty() && subtypeForApp == null) {
+        if (locales.isEmpty()) {
             if (overridden != null) {
                 // no locales provided, so switch back to
                 // whatever subtype was used last time.
@@ -137,26 +134,12 @@ class SubtypeState(private val switchToSubtype: (InputMethodSubtype?) -> Unit) {
 
         val currentSubtype = richImm.currentSubtype
 
-        // Try finding a subtype matching the hint languages and app saved subtype.
-        var newSubtype: InputMethodSubtype? = null
-        if (subtypeForApp != null) {
-            if (locales.any { isGoodMatch(subtypeForApp, it) })
-                newSubtype = subtypeForApp.rawSubtype // saved subtype is a good match
+        if (locales.any { isGoodMatch(currentSubtype, it) }) {
+            // current locales are already a good match, and we want to avoid unnecessary layout switches.
+            return null
         }
 
-        if (newSubtype == null) {
-            if (locales.any { isGoodMatch(currentSubtype, it) }) {
-                // current locales are already a good match, and we want to avoid unnecessary layout switches.
-                return null
-            }
-
-            newSubtype = locales.firstNotNullOfOrNull { richImm.findSubtypeForHintLocale(it) }
-        }
-
-        if (newSubtype == null && subtypeForApp != null) {
-            // fall back on saved subtype
-            newSubtype = subtypeForApp.rawSubtype
-        }
+        val newSubtype = locales.firstNotNullOfOrNull { richImm.findSubtypeForHintLocale(it) }
 
         if (newSubtype != null && newSubtype != currentSubtype.rawSubtype) {
             if (overridden == null) {

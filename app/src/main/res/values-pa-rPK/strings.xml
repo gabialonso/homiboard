@@ -5,34 +5,18 @@
     SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-only
 --><resources xmlns:tools="http://schemas.android.com/tools">
     <string name="settings_screen_theme">تھیم</string>
-    <string name="settings_category_input">اینپُٹ</string>
-    <string name="settings_category_correction">درستی</string>
-    <string name="settings_category_suggestions">سُجھے</string>
-    <string name="settings_category_experimental">آزمائش</string>
     <string name="settings_screen_preferences">ترجیحاں</string>
-    <string name="settings_screen_advanced">اضافی</string>
-    <string name="settings_category_miscellaneous">ہور چوݨاں</string>
     <string name="ime_settings">‫Homiboard‬ سیٹنگاں</string>
-    <string name="settings_screen_correction">لکھت نوں ٹھیک کرن</string>
-    <string name="settings_category_additional_keys">ہور کنجیاں</string>
     <string name="settings_category_clipboard_history">کاپی پیسٹ تریخ</string>
-    <string name="show_emoji_key">ایموجی دی کنجی</string>
-    <string name="settings_system_default">سِسٹم دا مول</string>
-    <string name="settings_no_limit">کوئی حد نہیں</string>
-    <string name="use_personalized_dicts">نجی بݨاۓ سجھا</string>
     <string name="main_dictionary">مکھ لغت</string>
-    <string name="auto_correction_threshold_mode_very_aggressive">بہت پرجوش</string>
     <string name="subtype_hi_Latn">ہِنگریزی</string>
     <string name="subtype_emoji">ایموجی</string>
     <string name="keyboard_layout_set">کیبورڈ دی چوݨ</string>
     <string name="delete">مٹاؤ</string>
     <string name="user_dict_settings_add_locale_option_name">بولی</string>
     <string name="auto_cap">خود بخود اکھر کیپیٹل ورتݨ</string>
-    <string name="auto_correction_threshold_mode_off">بند</string>
-    <string name="auto_correction_threshold_mode_aggressive">بہت</string>
     <string name="add">شامل کرو</string>
     <string name="autocorrect">خود بخود درستی</string>
-    <string name="auto_correction_threshold_mode_modest">مدھ</string>
     <string name="remove">ہٹاؤ</string>
     <string name="save">سامبھو</string>
     <string name="button_default">مول</string>
@@ -41,7 +25,6 @@
     <string name="settings">سیٹنگاں</string>
     <string name="user_dict_settings_add_shortcut_option_name">شورٹکٹ:</string>
     <string name="use_double_space_period">دو خالی تھاں ڈنڈی</string>
-    <string name="settings_screen_gesture">سنکیت نال اینپُٹ کرن</string>
     <string name="edit_personal_dictionary">نجی لغت</string>
     <string name="layout_number" tools:keep="@string/layout_number">نمبر</string>
     <string name="theme_name_light" tools:keep="@string/theme_name_light">ہلکا</string>
@@ -71,7 +54,6 @@
     <string name="undo" tools:keep="@string/undo">واپس کرو</string>
     <string name="redo" tools:keep="@string/redo">فر کرو</string>
     <string name="left" tools:keep="@string/left">کبے</string>
-    <string name="theme_style">طنز</string>
     <string name="theme_name_brown" tools:keep="@string/theme_name_brown">بھورا</string>
     <string name="theme_name_violette" tools:keep="@string/theme_name_violette">جامنی</string>
     <string name="popup_keys_layout" tools:keep="@string/popup_keys_layout">وکھالا</string>
@@ -95,12 +77,9 @@
     <string name="theme_name_indigo" tools:keep="@string/theme_name_indigo">نیل</string>
     <string name="theme_name_pink" tools:keep="@string/theme_name_pink">گلابی</string>
     <string name="subtype_en_GB">انگریزی (برطانوی)</string>
-    <string name="theme_colors">رنگ</string>
     <string name="day_or_night_day">دن</string>
     <string name="layout_numpad" tools:keep="@string/layout_numpad">نمبر پیڈ</string>
     <string name="popup_on_keypress">کنجی دباوݨ تے پوپ‌اپ کرو</string>
     <string name="enable_split_keyboard">دپھاڑ دا کی‌بورڈ نوں چالو کرو</string>
-    <string name="split_spacer_scale">دپھاڑ دا فاصلا</string>
     <string name="spell_checker_service_name">‫Homiboard‬ لفظ جوڑن والا</string>
-    <string name="switch_language">بولی بدلو</string>
 </resources>

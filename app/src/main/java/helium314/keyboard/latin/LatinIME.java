@@ -735,7 +735,6 @@ public class LatinIME extends InputMethodService implements
         if (hasSuggestionStripView()) {
             mSuggestionStripView.setRtl(mRichImm.getCurrentSubtype().isRtlSubtype());
         }
-        mSettings.saveSubtypeForApp(mRichImm.getCurrentSubtype(), getCurrentInputEditorInfo().packageName);
     }
 
     /** alias to onCurrentInputMethodSubtypeChanged with a better name, as it's also used for internal switching */
@@ -746,15 +745,12 @@ public class LatinIME extends InputMethodService implements
     private void onStartInputInternal(EditorInfo editorInfo, boolean restarting) {
         super.onStartInput(editorInfo, restarting);
 
-        RichInputMethodSubtype subtypeForApp = editorInfo == null
-            ? null
-            : mSettings.getSubtypeForApp(editorInfo.packageName);
         List<Locale> hintLocales = EditorInfoCompatUtils.getHintLocales(editorInfo);
-        InputMethodSubtype subtypeForLocales = mSubtypeState.getSubtypeForLocales(mRichImm, hintLocales, subtypeForApp);
+        InputMethodSubtype subtypeForLocales = mSubtypeState.getSubtypeForLocales(mRichImm, hintLocales);
         if (DebugFlags.DEBUG_ENABLED)
             Log.d(TAG, "onStartInputInternal: hint locales " + hintLocales + ", found matching subtype: " + (subtypeForLocales != null));
         if (subtypeForLocales != null) {
-            // found a better subtype using hint locales and saved-per-app subtype, that we should switch to.
+            // found a better subtype using hint locales, that we should switch to.
             mHandler.postSwitchLanguage(subtypeForLocales);
         }
     }

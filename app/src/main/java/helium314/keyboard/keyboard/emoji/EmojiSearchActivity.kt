@@ -79,7 +79,6 @@ import helium314.keyboard.keyboard.KeyboardElement
 import helium314.keyboard.keyboard.KeyboardLayoutSet
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.KeyboardTheme
-import helium314.keyboard.keyboard.KeyboardTypeface
 import helium314.keyboard.keyboard.internal.KeyboardBuilder
 import helium314.keyboard.keyboard.internal.KeyboardParams
 import helium314.keyboard.keyboard.internal.keyboard_parser.EMOJI_HINT_LABEL
@@ -143,7 +142,7 @@ class EmojiSearchActivity : ComponentActivity() {
         init()
         enableEdgeToEdge()
         setContent {
-            LocalContext.current.setTheme(KeyboardTheme.getKeyboardTheme(this).mStyleId)
+            LocalContext.current.setTheme(R.style.KeyboardTheme_Rounded_Base_Border)
             Surface(modifier = Modifier.fillMaxSize(), color = Color(0x80000000)) {
                 var heightDp by remember { mutableStateOf(0.dp) }
                 Column(modifier = Modifier.fillMaxSize().clickable(onClick = { cancel() })
@@ -173,7 +172,6 @@ class EmojiSearchActivity : ComponentActivity() {
                             heightPx = it.size.height
                             heightDp = with(localDensity) { it.size.height.toDp() }
                         }) {
-                        val fontFamily = remember { KeyboardTypeface.customFontFamily() }
                         Row(modifier = Modifier.fillMaxWidth().height(30.dp)) {
                             IconButton(onClick = { cancel() }) {
                                 Icon(painter = painterResource(R.drawable.ic_arrow_back),
@@ -181,7 +179,6 @@ class EmojiSearchActivity : ComponentActivity() {
                                     tint = Color(colors.get(ColorType.EMOJI_KEY_TEXT)))
                             }
                             Text(text = stringResource(R.string.emoji_search_title), fontSize = 18.sp,
-                                fontFamily = fontFamily,
                                 color = Color(colors.get(ColorType.EMOJI_KEY_TEXT)),
                                 modifier = Modifier.fillMaxWidth().align(Alignment.CenterVertically))
                         }
@@ -200,12 +197,11 @@ class EmojiSearchActivity : ComponentActivity() {
                                 Color(colors.get(ColorType.EMOJI_SEARCH_TEXT)), 0.5f))
                         CompositionLocalProvider(
                             LocalTextSelectionColors provides textFieldColors.textSelectionColors,
-                            LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = fontFamily),
                         ) {
                             BasicTextField(
                                 value = text,
                                 modifier = Modifier.fillMaxWidth().heightIn(20.dp, 30.dp).focusRequester(focusRequester),
-                                textStyle = TextStyle(fontFamily = fontFamily, textDirection = TextDirection.Content, color = textFieldColors.unfocusedTextColor),
+                                textStyle = TextStyle(textDirection = TextDirection.Content, color = textFieldColors.unfocusedTextColor),
                                 onValueChange = {
                                     text = it
                                     search(it.text)
@@ -232,7 +228,7 @@ class EmojiSearchActivity : ComponentActivity() {
                                     contentPadding = PaddingValues(2.dp),
                                     visualTransformation = VisualTransformation.None,
                                     innerTextField = it,
-                                    placeholder = { Text(stringResource(R.string.search_field_placeholder), fontFamily = fontFamily) },
+                                    placeholder = { Text(stringResource(R.string.search_field_placeholder)) },
                                     leadingIcon = { SearchIcon() },
                                     trailingIcon = {
                                         IconButton(onClick = {

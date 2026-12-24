@@ -170,5 +170,5 @@ object FloatingKeyboardUtils {
     }
 
     // mFloatingHeight does not consider whether everything or only the toolbar is shown
-    private val actualFloatingHeight get() = if (Settings.getInstance().readShowToolbarOnly()) 0 else Settings.getValues().mFloatingHeight
+    private val actualFloatingHeight get() = Settings.getValues().mFloatingHeight
 }

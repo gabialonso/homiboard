@@ -1,20 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="auto_correction_threshold_mode_off">قاپالی</string>
-    <string name="settings_screen_advanced">گلیشمیش</string>
     <string name="settings_screen_theme">تەما</string>
-    <string name="settings_category_input">گیریش</string>
-    <string name="settings_category_suggestions">اونریلر</string>
-    <string name="settings_category_experimental">دڭیسل</string>
-    <string name="settings_category_miscellaneous">چشیتلی</string>
     <string name="auto_cap">اوتوماتیك بویوك حرف یاپ</string>
     <string name="autocorrect">اوتوماتیك دوزەلت</string>
-    <string name="auto_correction_threshold_mode_modest">اولچولو</string>
-    <string name="auto_correction_threshold_mode_aggressive">گنیش اولچكدە</string>
     <string name="button_restore">گری یوكلە</string>
     <string name="settings" tools:keep="@string/settings">آیرلر</string>
     <string name="undo" tools:keep="@string/undo">گری آل</string>
-    <string name="settings_category_correction">دوزەلتمەلر</string>
     <string name="settings_screen_preferences">ترجیحلر</string>
     <string name="button_backup">یدكلەمە</string>
     <string name="layout_symbols" tools:keep="@string/layout_symbols">سمبوللر</string>
@@ -23,7 +14,6 @@
     <string name="ime_settings">‫Homiboard‬ عیارلری</string>
     <string name="android_spell_checker_settings">‫Homiboard‬ یازم دنەتلەییجیسی عیارلری</string>
     <string name="use_contacts_dict">كیشی آدلرڭی دنەتلە</string>
-    <string name="settings_screen_gesture">حركتلە یازمە</string>
     <string name="popup_keys_layout" tools:keep="@string/popup_keys_layout">دوزن</string>
     <string name="popup_keys_symbols" tools:keep="@string/popup_keys_symbols">سمبوللر</string>
     <string name="clipboard" tools:keep="@string/clipboard">پانو</string>
@@ -39,7 +29,6 @@
     <string name="add">اكلە</string>
     <string name="remove">قالدر</string>
     <string name="save">قاعدت</string>
-    <string name="load">یوكلە</string>
     <string name="keyboard_layout_set">دوزن</string>
     <string name="layout_phone" tools:keep="@string/layout_phone">تلفون</string>
     <string name="layout_number" tools:keep="@string/layout_number">صاییلر</string>
@@ -51,7 +40,6 @@
     <string name="user_dict_settings_add_weight_value">سیقلق:</string>
     <string name="user_dict_settings_add_locale_option_name">دیل:</string>
     <string name="style_name_Rounded" tools:keep="@string/style_name_Rounded">یووارلادلمش</string>
-    <string name="theme_colors">رنگلر</string>
     <string name="theme_name_light" tools:keep="@string/theme_name_light">آچیق</string>
     <string name="theme_name_dark" tools:keep="@string/theme_name_dark">قویو</string>
     <string name="theme_name_darker" tools:keep="@string/theme_name_darker">دها قویو</string>
@@ -65,7 +53,6 @@
     <string name="theme_name_sand" tools:keep="@string/theme_name_sand">قوم</string>
     <string name="theme_name_violette" tools:keep="@string/theme_name_violette">منكشە</string>
     <string name="theme_name_user" tools:keep="@string/theme_name_user">قوللانیجی تنعیملی</string>
-    <string name="select_color_accent">اورگو</string>
     <string name="settings_screen_about">حقڭدە</string>
     <string name="version">سوروم</string>
     <string name="dialog_close">قاپات</string>
@@ -80,7 +67,6 @@
     <string name="label_pause_key" tools:keep="@string/label_pause_key">دور</string>
     <string name="label_wait_key" tools:keep="@string/label_wait_key">بكلە</string>
     <string name="action_none">یوق</string>
-    <string name="theme_style">ستیل</string>
     <string name="theme_name_forest" tools:keep="@string/theme_name_forest">اورمان</string>
     <string name="subtype_locale">دیل</string>
     <string name="day_or_night_night">گجە</string>

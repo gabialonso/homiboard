@@ -109,7 +109,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             debugInfoViews.add(info)
         }
 
-        DEBUG_SUGGESTIONS = context.prefs().getBoolean(DebugSettings.PREF_SHOW_SUGGESTION_INFOS, Defaults.PREF_SHOW_SUGGESTION_INFOS)
+        DEBUG_SUGGESTIONS = Defaults.PREF_SHOW_SUGGESTION_INFOS
     }
 
     // toolbar views, drawables and setup

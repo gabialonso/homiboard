@@ -19,8 +19,6 @@
         name="Keyboard.Rounded_Base_Border"
         parent="Keyboard"
         >
-        <!-- This should be aligned with KeyboardTheme.THEME_ID_* -->
-        <item name="themeId">RoundedBaseBorder</item>
     </style>
     <style
         name="KeyboardView.Rounded_Base_Border"

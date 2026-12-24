@@ -14,7 +14,7 @@ android {
         applicationId = "io.github.gabialonso.homiboard"
         minSdk = 33
         targetSdk = 37
-        versionCode = 4301
+        versionCode = 4302
         versionName = "0.1.0"
         ndk {
             abiFilters.clear()
@@ -25,12 +25,6 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = true
-            isShrinkResources = false
-            isDebuggable = false
-            isJniDebuggable = false
-        }
-        create("nouserlib") { // same as release, but does not allow the user to provide a library
             isMinifyEnabled = true
             isShrinkResources = false
             isDebuggable = false
@@ -144,7 +138,6 @@ dependencies {
     "debugNoMinifyImplementation"("androidx.compose.ui:ui-tooling")
     implementation("androidx.navigation:navigation-compose:2.9.8")
     implementation("sh.calvin.reorderable:reorderable:3.1.0") // for easier re-ordering
-    implementation("com.github.skydoves:colorpicker-compose:1.1.3") // for user-defined colors, newer requires minSdk 23
 
     // test
     testImplementation(kotlin("test"))

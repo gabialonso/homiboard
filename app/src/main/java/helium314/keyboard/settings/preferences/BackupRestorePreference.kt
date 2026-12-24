@@ -48,7 +48,6 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 import androidx.core.content.edit
 import helium314.keyboard.latin.checkVersionUpgrade
-import helium314.keyboard.latin.transferOldPinnedClips
 import helium314.keyboard.latin.utils.IntentUtils
 
 @Composable
@@ -268,7 +267,6 @@ private fun restoreLauncher(onError: (String) -> Unit): ManagedActivityResultLau
         }
         wait.await()
         checkVersionUpgrade(ctx)
-        transferOldPinnedClips(ctx)
         Settings.getInstance().startListener()
         SubtypeSettings.reloadEnabledSubtypes(ctx)
         val newDictBroadcast = Intent(DictionaryPackConstants.NEW_DICTIONARY_INTENT_ACTION)

@@ -64,15 +64,31 @@ class GlassThemeTest {
         assertOpaque(panel)
     }
 
-    @Test fun otherThemesHaveNoPanel() {
-        latinIME.prefs().edit { putString(Settings.PREF_THEME_COLORS, KeyboardTheme.THEME_LIGHT) }
-        assertEquals(View.GONE, showKeyboard().visibility)
+    @Test fun themeModeOverridesSystem() {
+        for ((mode, isNight) in listOf(KeyboardTheme.MODE_LIGHT to false, KeyboardTheme.MODE_DARK to true)) {
+            latinIME.prefs().edit { putString(Settings.PREF_THEME_MODE, mode) }
+            assertEquals(isNight, KeyboardTheme.getColorsForCurrentTheme(latinIME).isNight, mode)
+        }
     }
 
-    @Test fun keysAreTransparentWithoutBorders() {
-        latinIME.prefs().edit { putBoolean(Settings.PREF_THEME_KEY_BORDERS, false) }
-        val colors = KeyboardTheme.getColorsForCurrentTheme(latinIME) as GlassColors
-        assertEquals(0, Color.alpha(colors.get(ColorType.KEY_BACKGROUND)))
+    @Test fun backgroundImageIsShownOnPanel() {
+        val file = Settings.getCustomBackgroundFile(latinIME, false, false)
+        file.parentFile!!.mkdirs()
+        val image = Bitmap.createBitmap(40, 20, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.RED) }
+        file.outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        Settings.clearCachedBackgroundImages()
+        try {
+            val panel = showKeyboard()
+            val bitmap = Bitmap.createBitmap(panel.width, panel.height, Bitmap.Config.ARGB_8888)
+            panel.draw(Canvas(bitmap))
+            val expected = ColorUtils.compositeColors((Settings.getValues().mColors as GlassColors).panelTint, Color.RED)
+            val actual = bitmap.getPixel(panel.width / 2, panel.height / 2)
+            assertEquals(Color.red(expected).toFloat(), Color.red(actual).toFloat(), 2f)
+            assertEquals(Color.green(expected).toFloat(), Color.green(actual).toFloat(), 2f)
+        } finally {
+            file.delete()
+            Settings.clearCachedBackgroundImages()
+        }
     }
 
     @Test fun blurWindowIsShownBehindPanel() {
@@ -107,7 +123,7 @@ class GlassThemeTest {
 
     @Test fun popupsAreGlassAndReadable() {
         for (night in listOf(true, false)) {
-            val colors = GlassColors.create(latinIME, KeyboardTheme.STYLE_ROUNDED, true, night)
+            val colors = GlassColors.create(latinIME, night)
             for (type in listOf(ColorType.KEY_PREVIEW_BACKGROUND, ColorType.POPUP_KEYS_BACKGROUND, ColorType.MORE_SUGGESTIONS_BACKGROUND)) {
                 val view = View(latinIME)
                 colors.setBackground(view, type)
@@ -124,7 +140,7 @@ class GlassThemeTest {
 
     @Test fun actionKeyIsReadable() {
         for (night in listOf(true, false)) {
-            val colors = GlassColors.create(latinIME, KeyboardTheme.STYLE_ROUNDED, true, night)
+            val colors = GlassColors.create(latinIME, night)
             assertEquals(if (night) Tokens.COLOR_ACCENT_DARK else Tokens.COLOR_ACCENT_LIGHT, colors.get(ColorType.ACTION_KEY_BACKGROUND))
             assertEquals(Color.WHITE, colors.get(ColorType.ACTION_KEY_ICON))
             // icons and large text need less contrast than other text
@@ -144,7 +160,7 @@ class GlassThemeTest {
 
     @Test fun textIsReadableOnAnyApp() {
         for (night in listOf(true, false)) for (app in listOf(Color.BLACK, Color.WHITE)) {
-            val colors = GlassColors.create(latinIME, KeyboardTheme.STYLE_ROUNDED, true, night)
+            val colors = GlassColors.create(latinIME, night)
             val panel = ColorUtils.compositeColors(colors.panelTint, app)
             for (type in listOf(ColorType.KEY_BACKGROUND, ColorType.FUNCTIONAL_KEY_BACKGROUND, ColorType.STRIP_BACKGROUND)) {
                 val background = ColorUtils.compositeColors(colors.get(type), panel)

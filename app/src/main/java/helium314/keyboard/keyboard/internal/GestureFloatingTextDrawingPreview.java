@@ -16,7 +16,6 @@ import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 
-import helium314.keyboard.keyboard.KeyboardTypeface;
 import helium314.keyboard.keyboard.PointerTracker;
 import helium314.keyboard.latin.R;
 import helium314.keyboard.latin.common.ColorType;
@@ -73,7 +72,6 @@ public class GestureFloatingTextDrawingPreview extends AbstractDrawingPreview {
             mPaint.setAntiAlias(true);
             mPaint.setTextAlign(Align.CENTER);
             mPaint.setTextSize(mGesturePreviewTextSize);
-            mPaint.setTypeface(KeyboardTypeface.customTypeface());
             mPaint.setColor(mGesturePreviewTextColor);
             return mPaint;
         }
