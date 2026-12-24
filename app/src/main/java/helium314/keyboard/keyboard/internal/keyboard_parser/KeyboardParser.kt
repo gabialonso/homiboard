@@ -331,11 +331,7 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
     }
 
     // some layouts have numbers hardcoded in the main layout (pcqwerty as keys, and others as popups)
-    private fun hasBuiltInNumbers() = when (params.mId.subtype.mainLayoutName) {
-        "pcqwerty" -> true
-        "lao", "thai", "korean_sebeolsik_390", "korean_sebeolsik_final" -> params.mPopupKeyOrder.contains(POPUP_KEYS_LAYOUT)
-        else -> false
-    }
+    private fun hasBuiltInNumbers() = params.mId.subtype.mainLayoutName == "pcqwerty"
 
     companion object {
         private const val TAG = "KeyboardParser"

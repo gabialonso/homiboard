@@ -55,11 +55,11 @@ class SubtypeTest {
         ctx.prefs().edit().putString(Settings.PREF_ENABLED_SUBTYPES, "").apply()
         SubtypeSettings.reloadEnabledSubtypes(ctx)
         val automatic = SubtypeSettings.getEnabledSubtypes(true).toList()
-        val french = SubtypeSettings.getResourceSubtypesForLocale("fr".constructLocale()).first()
+        val british = SubtypeSettings.getResourceSubtypesForLocale("en-GB".constructLocale()).first()
 
-        SubtypeSettings.setEnabled(ctx, french, true)
+        SubtypeSettings.setEnabled(ctx, british, true)
 
-        assertEquals((automatic + french).toSet(), SubtypeSettings.getEnabledSubtypes().toSet())
+        assertEquals((automatic + british).toSet(), SubtypeSettings.getEnabledSubtypes().toSet())
     }
 
     @Test fun spanishAndEnglishAreUsedTogetherByDefault() {

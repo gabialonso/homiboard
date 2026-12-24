@@ -179,9 +179,6 @@ object SubtypeLocaleUtils {
         return mainLayoutName // should never happen...
     }
 
-    @JvmStatic
-    fun getCombiningRulesExtraValue(subtype: InputMethodSubtype): String? = subtype.getExtraValueOf(ExtraValue.COMBINING_RULES)
-
     // Special language code to represent "no language".
     const val NO_LANGUAGE = "zz"
     const val QWERTY = "qwerty"

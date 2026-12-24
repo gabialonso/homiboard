@@ -8,7 +8,6 @@
     <string name="vibrate_on_keypress">"Vibrar al presionar teclas"</string>
     <string name="sound_on_keypress">"Sonido al presionar teclas"</string>
     <string name="popup_on_keypress">"Ampliar al presionar teclas"</string>
-    <string name="settings_screen_preferences">"Preferencias"</string>
     <string name="settings_screen_theme">"Tema"</string>
     <string name="enable_split_keyboard">"Habilitar teclado dividido"</string>
     <string name="show_language_switch_key">"Tecla de selección de idioma"</string>
@@ -30,8 +29,6 @@
     <string name="subtype_es_US">"Español (EE.UU.)"</string>
     <string name="subtype_hi_Latn">"Hinglish"</string>
     <string name="subtype_sr_Latn">"Serbio (latino)"</string>
-    <string name="subtype_generic_traditional">"%s (tradicional)"</string>
-    <string name="subtype_generic_compact">"%s (compacto)"</string>
     <string name="subtype_no_language">"Ningún idioma"</string>
     <string name="subtype_emoji">"Emoji"</string>
     <string name="add">"Agregar"</string>
@@ -63,7 +60,6 @@
     <string name="user_dict_settings_add_shortcut_hint">"Acceso directo opcional"</string>
     <string name="user_dict_settings_edit_dialog_title">"Editar palabra"</string>
     <string name="user_dict_settings_all_languages">"Todos los idiomas"</string>
-    <string name="user_dict_settings_more_languages">"Más idiomas"</string>
     <string name="enable_clipboard_history">Habilitar historial del portapapeles</string>
     <string name="spell_checker_service_name">Corrector ortográfico de Homiboard</string>
     <string name="android_spell_checker_settings">Ajustes del corrector ortográfico de Homiboard</string>
@@ -72,9 +68,7 @@
     <string name="settings_category_clipboard_history">Historial de portapapeles</string>
     <string name="number_row_summary">Mostrar siempre la fila de números</string>
     <string name="number_row">Fila de números</string>
-    <string name="subtype_akkhor_bn_BD">%s (Akkhor)</string>
     <string name="more_keys_strip_description">Más teclas</string>
-    <string name="ime_settings">Ajustes de Homiboard</string>
     <string name="select_input_method">"Selecciona el método de entrada"</string>
     <string name="undo">"Deshacer"</string>
     <string name="redo">"Rehacer"</string>
@@ -97,7 +91,6 @@
     <string name="day_or_night_night">Noche</string>
     <string name="user_dict_settings_add_weight_value">Peso:</string>
     <string name="theme_name_violette" tools:keep="@string/theme_name_violette">Violeta</string>
-    <string name="text_tap_languages">Toca el idioma para abrir los ajustes</string>
     <string name="layout_symbols_shifted" tools:keep="@string/layout_symbols_shifted">Más símbolos</string>
     <string name="layout_phone" tools:keep="@string/layout_phone">Teléfono</string>
     <string name="layout_phone_symbols" tools:keep="@string/layout_phone_symbols">Símbolos de teléfono</string>
@@ -111,7 +104,6 @@
     <string name="show_popup_keys_normal">Mostrar las variantes definidas en los idiomas del teclado</string>
     <string name="show_popup_keys_more">Añadir variantes comunes</string>
     <string name="show_popup_keys_all">Añadir todas las variantes disponibles</string>
-    <string name="language_and_layouts_title">Idiomas y diseños</string>
     <string name="localized_number_row">Localizar fila de números</string>
     <string name="hint_source">Seleccionar fuente de pistas</string>
     <string name="popup_order">Seleccionar el orden de las teclas emergentes</string>
@@ -133,7 +125,6 @@
     <string name="right" tools:keep="@string/right">Derecha</string>
     <string name="up" tools:keep="@string/up">Arriba</string>
     <string name="down" tools:keep="@string/down">Abajo</string>
-    <string name="prefs_narrow_key_gaps">Reducir la distancia de las teclas</string>
     <string name="subtype_xdq">Kaitag</string>
     <string name="button_title_add_custom_layout">Añadir diseño personalizado</string>
     <string name="button_load_custom">Cargar archivo</string>
@@ -178,9 +169,6 @@
     <string name="about_github_link">Ver en GitHub</string>
     <string name="license">Licencia de código abierto</string>
     <string name="settings_screen_appearance">Apariencia</string>
-    <string name="subtype_probhat_bn_BD">%s (Probhat)</string>
-    <string name="subtype_generic_sebeolsik_390">%s (Sebeolsik 390)</string>
-    <string name="subtype_generic_sebeolsik_final">%s (Sebeolsik Final)</string>
     <string name="theme_name_ocean" tools:keep="@string/theme_name_ocean">Océano</string>
     <string name="theme_name_dark" tools:keep="@string/theme_name_dark">Oscuro</string>
     <string name="theme_name_darker" tools:keep="@string/theme_name_darker">Más oscuro</string>
@@ -193,12 +181,10 @@
     <string name="theme_name_forest" tools:keep="@string/theme_name_forest">Bosque</string>
     <string name="theme_name_indigo" tools:keep="@string/theme_name_indigo">Indigo</string>
     <string name="full_left" tools:keep="@string/full_left">A la izquierda</string>
-    <string name="subtype_generic_student">%s (Student)</string>
     <string name="no_dictionary_message">"Sin diccionario, sólo obtendrá sugerencias para el texto que haya introducido anteriormente.&lt;br&gt;
 \n        Puede descargar los diccionarios %1$s, o comprobar si se puede descargar directamente un diccionario para \"%2$s\" %3$s."</string>
     <string name="close_history" tools:keep="@string/close_history">Cerrar el historial del portapapeles</string>
     <string name="clipboard_toolbar_keys">Seleccionar teclas de la barra de herramientas del portapapeles</string>
-    <string name="subtype_generic_extended">%s (Extendido)</string>
     <string name="subtype_mns">Mansi</string>
     <string name="layout_functional_keys" tools:keep="@string/layout_functional_keys">Teclas funcionales</string>
     <string name="layout_functional_keys_symbols_shifted" tools:keep="@string/layout_functional_keys_symbols_shifted">Teclas funcionales (Más símbolos)</string>
@@ -229,5 +215,4 @@
     <string name="label_toolbar_key" tools:keep="@string/label_toolbar_key">Mostrar / ocultar barra de herramientas</string>
     <string name="label_enter_key" tools:keep="@string/label_enter_key">Intro</string>
     <string name="label_space_key_for_number_layout" tools:keep="@string/label_space_key_for_number_layout">Espacio (diseño numérico)</string>
-    <string name="incognito">Forzar modo incógnito</string>
 </resources>

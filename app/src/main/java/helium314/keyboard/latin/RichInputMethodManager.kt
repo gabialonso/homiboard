@@ -42,9 +42,6 @@ class RichInputMethodManager private constructor() {
 
     val currentSubtype get() = forcedSubtypeForTesting ?: currentRichInputMethodSubtype
 
-    val combiningRulesExtraValueOfCurrentSubtype get() =
-        SubtypeLocaleUtils.getCombiningRulesExtraValue(currentSubtype.rawSubtype)
-
     val inputMethodInfoOfThisIme get() = inputMethodInfoCache.inputMethodOfThisIme
 
     val inputMethodManager: InputMethodManager get() {

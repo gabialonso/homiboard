@@ -8,7 +8,6 @@
     <string name="vibrate_on_keypress">"Vibrate on keypress"</string>
     <string name="sound_on_keypress">"Sound on keypress"</string>
     <string name="popup_on_keypress">"Pop-up on key press"</string>
-    <string name="settings_screen_preferences">"Preferences"</string>
     <string name="settings_screen_theme">"Theme"</string>
     <string name="enable_split_keyboard">"Enable split keyboard"</string>
     <string name="show_language_switch_key">"Language switch key"</string>
@@ -31,8 +30,6 @@
     <string name="subtype_hi_Latn">"Hinglish"</string>
     <string name="subtype_xdq">"Kaitag"</string>
     <string name="subtype_sr_Latn">"Serbian (Latin)"</string>
-    <string name="subtype_generic_traditional">%s (Traditional)</string>
-    <string name="subtype_generic_compact">%s (Compact)</string>
     <string name="subtype_no_language">"No language"</string>
     <string name="subtype_emoji">"Emoji"</string>
     <string name="add">"Add"</string>
@@ -64,18 +61,15 @@
     <string name="user_dict_settings_add_shortcut_hint">"Optional shortcut"</string>
     <string name="user_dict_settings_edit_dialog_title">"Edit word"</string>
     <string name="user_dict_settings_all_languages">"For all languages"</string>
-    <string name="user_dict_settings_more_languages">"More languages…"</string>
     <string name="spell_checker_service_name">Homiboard Spell Checker</string>
     <string name="android_spell_checker_settings">Homiboard Spell Checker Settings</string>
     <string name="number_row_summary">Always show number row</string>
     <string name="more_keys_strip_description">More keys</string>
-    <string name="ime_settings">Homiboard Settings</string>
     <string name="number_row">Number row</string>
     <string name="prefs_keyboard_height_scale">Keyboard height scale</string>
     <string name="settings_category_clipboard_history">Clipboard history</string>
     <string name="enable_clipboard_history">Enable clipboard history</string>
     <string name="enable_clipboard_history_summary">If disabled, clipboard key will paste clipboard content if any</string>
-    <string name="subtype_akkhor_bn_BD">%s (Akkhor)</string>
     <string name="select_input_method">"Choose input method"</string>
     <string name="settings_screen_appearance">"Appearance"</string>
     <string name="undo">"Undo"</string>
@@ -97,5 +91,4 @@
     <string name="suggest_emojis_summary">Use emoji dictionary in normal suggestions</string>
     <string name="emoji_dictionary_required">An emoji dictionary is required for this feature to work. Dictionaries in .dict format can be downloaded %s.</string>
     <string name="disable_personalized_dicts_message">Warning: Disabling this setting will clear learnt data</string>
-    <string name="incognito">Force incognito mode</string>
 </resources>

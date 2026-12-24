@@ -10,7 +10,6 @@ import androidx.core.view.inputmethod.EditorInfoCompat
 import androidx.core.view.inputmethod.InputContentInfoCompat
 import helium314.keyboard.compat.CompatBreakIterator
 import helium314.keyboard.event.Event
-import helium314.keyboard.event.HangulEventDecoder
 import helium314.keyboard.event.HapticEvent
 import helium314.keyboard.event.HardwareEventDecoder
 import helium314.keyboard.event.HardwareKeyboardEventDecoder
@@ -80,15 +79,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         if (!settings.current.mEnableHardwareKeyboard)
             return false
 
-        val event: Event
-        if (settings.current.mLocale.language == "ko") { // todo: this does not appear to be the right place
-            val subtype = keyboardSwitcher.keyboard?.mId?.subtype ?: RichInputMethodManager.getInstance().currentSubtype
-            event = HangulEventDecoder.decodeHardwareKeyEvent(subtype, keyEvent) {
-                getHardwareKeyEventDecoder(keyEvent.deviceId).decodeHardwareKey(keyEvent)
-            }
-        } else {
-            event = getHardwareKeyEventDecoder(keyEvent.deviceId).decodeHardwareKey(keyEvent)
-        }
+        val event = getHardwareKeyEventDecoder(keyEvent.deviceId).decodeHardwareKey(keyEvent)
 
         if (event.isHandled) {
             inputLogic.onCodeInput(

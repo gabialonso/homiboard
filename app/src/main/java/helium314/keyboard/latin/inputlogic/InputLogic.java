@@ -68,7 +68,6 @@ import helium314.keyboard.latin.utils.Log;
 import helium314.keyboard.latin.utils.RecapitalizeMode;
 import helium314.keyboard.latin.utils.RecapitalizeStatus;
 import helium314.keyboard.latin.utils.ScriptUtils;
-import helium314.keyboard.latin.utils.StatsUtils;
 import helium314.keyboard.latin.utils.TextAtCursor;
 import helium314.keyboard.latin.utils.TextPlacement;
 import helium314.keyboard.latin.utils.TimestampKt;
@@ -154,18 +153,15 @@ public final class InputLogic {
      * <p>
      * Call this when input starts or restarts in some editor (typically, in onStartInputView).
      *
-     * @param combiningSpec the combining spec string for this subtype (from extra value)
      * @param settingsValues the current settings values
      */
-    public void startInput(String combiningSpec, SettingsValues settingsValues) {
+    public void startInput(SettingsValues settingsValues) {
         mConnection.onStartInput();
         if (!mWordComposer.getTypedWord().isEmpty()) {
             // For messaging apps that offer send button, the IME does not get the opportunity
             // to capture the last word. This block should capture those uncommitted words.
             // The timestamp at which it is captured is not accurate but close enough.
-            StatsUtils.onWordCommitUserTyped(mWordComposer.getTypedWord(), mWordComposer.isBatchMode());
         }
-        mWordComposer.restartCombining(combiningSpec);
         resetComposingState(true /* alsoResetLastComposedWord */);
         mDeleteCount = 0;
         mSpaceState = SpaceState.NONE;
@@ -183,12 +179,11 @@ public final class InputLogic {
 
     /**
      * Call this when the subtype changes.
-     * @param combiningSpec the spec string for the combining rules
      * @param settingsValues the current settings values
      */
-    public void onSubtypeChanged(final String combiningSpec, final SettingsValues settingsValues) {
+    public void onSubtypeChanged(final SettingsValues settingsValues) {
         finishInput();
-        startInput(combiningSpec, settingsValues);
+        startInput(settingsValues);
     }
 
     /**
@@ -214,7 +209,6 @@ public final class InputLogic {
     public void finishInput() {
         if (mWordComposer.isComposingWord()) {
             mConnection.finishComposingText();
-            StatsUtils.onWordCommitUserTyped(mWordComposer.getTypedWord(), mWordComposer.isBatchMode());
         }
         resetComposingState(true);
         mInputLogicHandler.reset();
@@ -284,8 +278,6 @@ public final class InputLogic {
         String suggestion = suggestionInfo.getWord();
         // If this is a punctuation picked from the suggestion strip, pass it to onCodeInput
         if (suggestion.length() == 1 && suggestedWords instanceof PunctuationSuggestions) {
-            // We still want to log a suggestion click.
-            StatsUtils.onPickSuggestionManually(mSuggestedWords, suggestionInfo, mDictionaryFacilitator);
             // Word separators are suggested before the user inputs something.
             // Rely on onCodeInput to do the complicated swapping/stripping logic consistently.
             Event event = Event.createPunctuationSuggestionPickedEvent(suggestionInfo);
@@ -346,8 +338,6 @@ public final class InputLogic {
         // That's going to be predictions (or punctuation suggestions), so INPUT_STYLE_NONE.
         handler.postUpdateSuggestionStrip(InputStyle.NONE);
 
-        StatsUtils.onPickSuggestionManually(mSuggestedWords, suggestionInfo, mDictionaryFacilitator);
-        StatsUtils.onWordCommitSuggestionPickedManually(suggestionInfo.getWord(), mWordComposer.isBatchMode());
         return inputTransaction;
     }
 
@@ -636,17 +626,6 @@ public final class InputLogic {
             inputTransaction.setDidAffectContents();
         }
         if (mWordComposer.isComposingWord()) {
-            // Khipro auto-space after suggestion: when user picks a suggestion and starts composing the next word,
-            // insert space automatically, but skip it if the next character is punctuation (. , ; : ! ?) or word connector.
-            final int codePoint = event.getCodePoint();
-            final SettingsValues settingsValues = inputTransaction.getSettingsValues();
-            if (SpaceState.PHANTOM == inputTransaction.getSpaceState()
-                    && "bn_khipro".equals(mWordComposer.getCombiningSpec())
-                    && !settingsValues.isWordConnector(codePoint)
-                    && !settingsValues.isUsuallyFollowedBySpace(codePoint)) {
-                insertAutomaticSpaceIfOptionsAndTextAllow(settingsValues);
-                mSpaceState = SpaceState.NONE;
-            }
             setComposingTextInternal(mWordComposer.getTypedWord(), 1);
             inputTransaction.setDidAffectContents();
             inputTransaction.setRequiresUpdateSuggestions();
@@ -1149,7 +1128,6 @@ public final class InputLogic {
         if (tryPerformDoubleSpacePeriod(event, inputTransaction)) {
             mSpaceState = SpaceState.DOUBLE;
             inputTransaction.setRequiresUpdateSuggestions();
-            StatsUtils.onDoubleSpacePeriod();
         } else if (swapWeakSpace && trySwapSwapperAndSpace(event, inputTransaction)) {
             mSpaceState = SpaceState.SWAP_PUNCTUATION;
             mSuggestionStripViewAccessor.setNeutralSuggestionStrip();
@@ -1250,15 +1228,11 @@ public final class InputLogic {
                 if (!TextUtils.isEmpty(rejectedSuggestion)) {
                     unlearnWord(rejectedSuggestion, sv, DictionaryFacilitator.UnlearnEvent.REJECTION);
                 }
-                StatsUtils.onBackspaceWordDelete(rejectedSuggestion.length());
             } else {
                 if (deleteWord) {
-                    int length = mWordComposer.size();
                     mWordComposer.reset();
-                    StatsUtils.onBackspaceWordDelete(length);
                 } else {
                     mWordComposer.applyProcessedEvent(event);
-                    StatsUtils.onBackspacePressed(1);
                 }
             }
             if (mWordComposer.isComposingWord()) {
@@ -1271,10 +1245,7 @@ public final class InputLogic {
             return;
         }
         if (mLastComposedWord.canRevertCommit() && sv.mBackspaceRevertsAutocorrect) {
-            String lastComposedWord = mLastComposedWord.mTypedWord;
             revertCommit(inputTransaction);
-            StatsUtils.onRevertAutoCorrect();
-            StatsUtils.onWordCommitUserTyped(lastComposedWord, mWordComposer.isBatchMode());
             // Restart suggestions when backspacing into a reverted word. This is required for
             // the final corrected word to be learned, as learning only occurs when suggestions
             // are active.
@@ -1288,12 +1259,10 @@ public final class InputLogic {
                 // receive it as a parameter)
                 inputTransaction.setRequiresUpdateSuggestions();
                 mWordComposer.setCapitalizedModeAtStartComposingTime(CapsMode.OFF);
-                StatsUtils.onRevertDoubleSpacePeriod();
                 return;
             }
         } else if (SpaceState.SWAP_PUNCTUATION == inputTransaction.getSpaceState()) {
             if (mConnection.revertSwapPunctuation()) {
-                StatsUtils.onRevertSwapPunctuation();
                 // Likewise
                 return;
             }
@@ -1311,7 +1280,6 @@ public final class InputLogic {
             int numCharsDeleted = mConnection.getExpectedSelectionEnd() - mConnection.getExpectedSelectionStart();
             mConnection.setSelection(mConnection.getExpectedSelectionEnd(), mConnection.getExpectedSelectionEnd());
             mConnection.deleteTextBeforeCursor(numCharsDeleted);
-            StatsUtils.onBackspaceSelectedText(numCharsDeleted);
             restartSuggestionsAfterDelete(inputTransaction);
             return;
         }
@@ -1330,16 +1298,13 @@ public final class InputLogic {
             // because of bugs in the framework. But the framework should know, so the next
             // best thing is to leave it to whatever it thinks is best.
             sendDownUpKeyEvent(KeyEvent.KEYCODE_DEL);
-            int totalDeletedLength = 1;
             if (mDeleteCount > Constants.DELETE_ACCELERATE_AT) {
                 // If this is an accelerated (i.e., double) deletion, then we need to
                 // consider unlearning here because we may have already reached
                 // the previous word, and will lose it after next deletion.
                 hasUnlearnedWordBeingDeleted |= unlearnWordBeingDeleted(sv);
                 sendDownUpKeyEvent(KeyEvent.KEYCODE_DEL);
-                totalDeletedLength++;
             }
-            StatsUtils.onBackspacePressed(totalDeletedLength);
         } else {
             int codePointBeforeCursor = mConnection.getCodePointBeforeCursor();
             if (codePointBeforeCursor == Constants.NOT_A_CODE) {
@@ -1362,7 +1327,6 @@ public final class InputLogic {
                 ? mConnection.getWordLengthBeforeCursor(sv.mSpacingAndPunctuations)
                 : mConnection.getGraphemeLengthBeforeCursor();
             mConnection.deleteTextBeforeCursor(lengthToDelete);
-            int totalDeletedLength = lengthToDelete;
             if (mDeleteCount > Constants.DELETE_ACCELERATE_AT) {
                 // If this is an accelerated (i.e., double) deletion, then we need to
                 // consider unlearning here because we may have already reached
@@ -1374,10 +1338,8 @@ public final class InputLogic {
                         ? mConnection.getWordLengthBeforeCursor(sv.mSpacingAndPunctuations)
                         : mConnection.getGraphemeLengthBeforeCursor();
                     mConnection.deleteTextBeforeCursor(lengthToDeleteAgain);
-                    totalDeletedLength += lengthToDeleteAgain;
                 }
             }
-            StatsUtils.onBackspacePressed(totalDeletedLength);
         }
         if (!hasUnlearnedWordBeingDeleted) {
             // Consider unlearning the word being deleted (if we have not done so already).
@@ -2270,9 +2232,7 @@ public final class InputLogic {
         if (!mWordComposer.isComposingWord()) return;
         String typedWord = mWordComposer.getTypedWord();
         if (typedWord.length() > 0) {
-            boolean isBatchMode = mWordComposer.isBatchMode();
             commitChosenWord(settingsValues, typedWord, null, LastComposedWord.COMMIT_TYPE_USER_TYPED_WORD, separatorString);
-            StatsUtils.onWordCommitUserTyped(typedWord, isBatchMode);
         }
     }
 
@@ -2309,7 +2269,6 @@ public final class InputLogic {
         SuggestedWordInfo autoCorrectionOrNull = mWordComposer.getAutoCorrectionOrNull();
         String typedWord = mWordComposer.getTypedWord();
         String stringToCommit = (autoCorrectionOrNull != null) ? autoCorrectionOrNull.getWord() : typedWord;
-        boolean isBatchMode = mWordComposer.isBatchMode();
         commitChosenWord(settingsValues, stringToCommit, autoCorrectionOrNull, LastComposedWord.COMMIT_TYPE_DECIDED_WORD, separator);
         if (!typedWord.equals(stringToCommit)) {
             // This will make the correction flash for a short while as a visual clue
@@ -2320,13 +2279,6 @@ public final class InputLogic {
             // ignored by TextView.
             mConnection.commitCorrection(new CorrectionInfo(mConnection.getExpectedSelectionEnd() - stringToCommit.length(),
                     typedWord, stringToCommit));
-            String prevWordsContext = (autoCorrectionOrNull != null)
-                    ? autoCorrectionOrNull.getPrevWordsContext()
-                    : "";
-            StatsUtils.onAutoCorrection(typedWord, stringToCommit, isBatchMode, mDictionaryFacilitator, prevWordsContext);
-            StatsUtils.onWordCommitAutoCorrect(stringToCommit, isBatchMode);
-        } else {
-            StatsUtils.onWordCommitUserTyped(stringToCommit, isBatchMode);
         }
     }
 

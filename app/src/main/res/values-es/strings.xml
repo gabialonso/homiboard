@@ -11,7 +11,6 @@
     <string name="settings_tab_typing">Escritura</string>
     <string name="settings_tab_languages">Idiomas</string>
     <string name="settings_tab_more">Más</string>
-    <string name="settings_screen_preferences">"Preferencias"</string>
     <string name="settings_screen_theme">"Tema"</string>
     <string name="enable_split_keyboard">"Habilitar teclado dividido"</string>
     <string name="show_language_switch_key">Tecla de cambio de idioma</string>
@@ -33,8 +32,6 @@
     <string name="subtype_es_US">"Español (EE.UU.)"</string>
     <string name="subtype_hi_Latn">inglés indio</string>
     <string name="subtype_sr_Latn">"Serbio (latino)"</string>
-    <string name="subtype_generic_traditional">%s (Tradicional)</string>
-    <string name="subtype_generic_compact">%s (Compacto)</string>
     <string name="subtype_no_language">"Ningún idioma"</string>
     <string name="subtype_emoji">"Emoji"</string>
     <string name="add">"Añadir"</string>
@@ -66,17 +63,14 @@
     <string name="user_dict_settings_add_shortcut_hint">"Introducir"</string>
     <string name="user_dict_settings_edit_dialog_title">"Editar palabra"</string>
     <string name="user_dict_settings_all_languages">"Todos los idiomas"</string>
-    <string name="user_dict_settings_more_languages">"Más idiomas…"</string>
     <string name="number_row_summary">Mostrar siempre la fila de números</string>
     <string name="spell_checker_service_name">Corrector ortográfico de Homiboard</string>
     <string name="android_spell_checker_settings">Ajustes del corrector ortográfico de Homiboard</string>
     <string name="prefs_keyboard_height_scale">Escala de altura del teclado</string>
     <string name="more_keys_strip_description">Más teclas</string>
-    <string name="ime_settings">Ajustes de Homiboard</string>
     <string name="number_row">Fila de números</string>
     <string name="settings_category_clipboard_history">Historial del portapapeles</string>
     <string name="enable_clipboard_history">Habilitar el historial del portapapeles</string>
-    <string name="subtype_akkhor_bn_BD">%s (Akkhor)</string>
     <string name="enable_clipboard_history_summary">Si se desactiva, la tecla del portapapeles pegará el contenido disponible si lo hay</string>
     <string name="select_input_method">"Selecciona un método de entrada"</string>
     <string name="undo">"Deshacer"</string>
@@ -142,7 +136,6 @@
     <string name="about_github_link">Ver en GitHub</string>
     <string name="gnu_gpl">Licencia Pública General GNU v3.0</string>
     <string name="dialog_close">Cerrar</string>
-    <string name="text_tap_languages">Selecciona el idioma para abrir ajustes</string>
     <string name="backup_restore_message">Guardar o cargar desde un archivo. Advertencia: la restauración sobrescribirá los datos existentes</string>
     <string name="clear_clipboard" tools:keep="@string/clear_clipboard">Borrar portapapeles</string>
     <string name="button_title_add_custom_layout">Añadir diseño personalizado</string>
@@ -157,7 +150,6 @@
     <string name="license">Licencia de código abierto</string>
     <string name="add_dictionary">Seleccione un diccionario para añadir. Los diccionarios con formato .dict pueden ser descargados %s.</string>
     <string name="disable_personalized_dicts_message">Advertencia: Al desactivar esta opción, se borrarán los datos aprendidos</string>
-    <string name="language_and_layouts_title">Idiomas y diseños</string>
     <string name="layout_symbols" tools:keep="@string/layout_symbols">Símbolos</string>
     <string name="layout_symbols_shifted" tools:keep="@string/layout_symbols_shifted">Más símbolos</string>
     <string name="layout_number" tools:keep="@string/layout_number">Números</string>
@@ -168,7 +160,6 @@
     <string name="toast_msg_clipboard_copy">Contenido copiado</string>
     <string name="show_popup_keys_normal">Mostrar variantes definidas en los idiomas del teclado</string>
     <string name="toolbar_keys">Seleccionar teclas de la barra de herramientas</string>
-    <string name="prefs_narrow_key_gaps">Espacio estrecho entre teclas</string>
     <string name="hint_source">Seleccionar origen de los símbolos</string>
     <string name="layout_symbols_arabic" tools:keep="@string/layout_symbols_arabic">Símbolos (Árabe)</string>
     <string name="layout_phone" tools:keep="@string/layout_phone">Teléfono</string>
@@ -180,8 +171,6 @@
     <string name="subtype_xdq">Kaitag</string>
     <string name="close_history" tools:keep="@string/close_history">Cerrar historial del portapapeles</string>
     <string name="clipboard_toolbar_keys">Seleccionar teclas de la barra de herramientas del portapapeles</string>
-    <string name="subtype_generic_student">%s (Estudiante)</string>
-    <string name="subtype_generic_extended">%s (Extendido)</string>
     <string name="theme_name_user" tools:keep="@string/theme_name_user">Definido por el usuario</string>
     <string name="theme_name_pink" tools:keep="@string/theme_name_pink">Rosa</string>
     <string name="theme_name_sand" tools:keep="@string/theme_name_sand">Arena</string>
@@ -192,9 +181,6 @@
     <string name="layout_functional_keys_symbols_shifted" tools:keep="@string/layout_functional_keys_symbols_shifted">Teclas funcionales (Más símbolos)</string>
     <string name="day_or_night_night">Noche</string>
     <string name="settings_screen_toolbar">Barra de herramientas</string>
-    <string name="subtype_probhat_bn_BD">%s (Bengalí)</string>
-    <string name="subtype_generic_sebeolsik_390">%s (Sebeolsik 390)</string>
-    <string name="subtype_generic_sebeolsik_final">%s (Sebeolsik Final)</string>
     <string name="theme_name_blue_gray" tools:keep="@string/theme_name_blue_gray">Azúl grisáceo</string>
     <string name="theme_name_chocolate" tools:keep="@string/theme_name_chocolate">Chocolate</string>
     <string name="theme_name_cloudy" tools:keep="@string/theme_name_cloudy">Nuboso</string>
@@ -228,14 +214,12 @@
     <string name="label_zwnj_key" tools:keep="@string/label_zwnj_key">Sin unión de ancho cero</string>
     <string name="show_popup_keys_main">Añadir variantes muy comunes (predeterminado)</string>
     <string name="label_bin" tools:keep="@string/label_bin">Papelera</string>
-    <string name="subtype_generic_phonetic">%s (Fonético)</string>
     <string name="subtype_dru">Dargwa (Urakhi)</string>
     <string name="customize_background_image_landscape">Establecer imagen de fondo (horizontal)</string>
     <string name="summary_customize_background_image_landscape">Si no se establece, se utilizará la imagen vertical</string>
     <string name="prefs_font_scale">Tamaño de la fuente del teclado</string>
     <string name="custom_subtype">Subtipo personalizado</string>
     <string name="layout_number_row_basic" tools:keep="@string/layout_number_row_basic">Fila de números (básica)</string>
-    <string name="subtype_baishakhi_bn_IN">%s (Baishakhi)</string>
     <string name="name_invalid">Nombre inválido</string>
     <string name="discussion_section_link">sección de discusión</string>
     <string name="settings_screen_secondary_layouts">Diseños secundarios</string>
@@ -250,7 +234,6 @@
     <string name="clipboard_history_pinned_first">Mostrar los elementos fijados arriba</string>
     <string name="backup_restored">Copia de seguridad restaurada</string>
     <string name="subtype_with_layout_generic">%1$s (%2$s)</string>
-    <string name="subtype_khipro_bn">%s (Khipro)</string>
     <string name="layout_emoji_bottom_row_with_action" tools:keep="@string/layout_emoji_bottom_row_with_action">Sección inferior de emoticonos con tecla de acción</string>
     <string name="layout_clip_bottom_row_with_action" tools:keep="@string/layout_clip_bottom_row_with_action">Sección inferior de portapapeles con tecla de acción</string>
     <string name="landscape">Horizontal</string>
@@ -262,14 +245,12 @@
     <string name="popup_order_and_hint_source">Orden y origen de los símbolos</string>
     <string name="toolbar_mode_expandable" tools:keep="@string/toolbar_mode_expandable">Teclas y sugerencias de la barra de herramientas</string>
     <string name="toolbar_mode_toolbar_keys" tools:keep="@string/toolbar_mode_toolbar_keys">Solo teclas de la barra de herramientas</string>
-    <string name="layout_functional_keys_khipro" tools:keep="@string/layout_functional_keys">Teclas de función (Khipro)</string>
     <string name="emoji_search_title">Buscar emoji</string>
     <string name="search_field_placeholder">Buscar</string>
     <string name="folded">Plegado</string>
     <string name="floating" tools:keep="@string/floating">Teclado flotante</string>
     <string name="item_description">Descripción: %s</string>
     <string name="item_type">Tipo: %s</string>
-    <string name="subtype_generic_4row">%s (4 filas)</string>
     <string name="subtype_tok">Toki Pona</string>
     <string name="layout_dpad" tools:keep="@string/layout_dpad">Cruceta</string>
     <string name="recent_emojis_cleared">Borrados los emojis recientes</string>
@@ -281,5 +262,4 @@
     <string name="theme_mode_dark">Oscuro</string>
     <string name="settings_category_keyboard">Teclado</string>
     <string name="settings_category_key_press">Al pulsar una tecla</string>
-    <string name="incognito">Forzar el modo incógnito</string>
 </resources>

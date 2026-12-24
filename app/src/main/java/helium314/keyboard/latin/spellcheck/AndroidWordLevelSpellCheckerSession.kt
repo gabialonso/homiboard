@@ -30,7 +30,6 @@ import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.ScriptUtils
 import helium314.keyboard.latin.utils.ScriptUtils.isLetterPartOfScript
 import helium314.keyboard.latin.utils.ScriptUtils.script
-import helium314.keyboard.latin.utils.StatsUtils
 import helium314.keyboard.latin.utils.SubtypeLocaleUtils
 import helium314.keyboard.latin.utils.SubtypeSettings.getSelectedSubtype
 import helium314.keyboard.latin.utils.prefs
@@ -169,8 +168,6 @@ abstract class AndroidWordLevelSpellCheckerSession(private val mService: Android
 
             val keyboard = mService.getKeyboardForLocale(locale)
             val composer = WordComposer()
-            if (locale.getLanguage() == "ko")
-                composer.restartCombining("hangul")
             val codePoints = StringUtils.toCodePointArray(text)
             composer.setComposingWord(codePoints, keyboard.getCoordinates(codePoints))
             // TODO: Don't gather suggestions if the limit is <= 0 unless necessary
@@ -190,7 +187,6 @@ abstract class AndroidWordLevelSpellCheckerSession(private val mService: Android
             // This is called only once per unique word, so entering multiple instances of the same word does not
             // result in more than one call to this method.
             // Also, upon changing the orientation of the device, this is called again for every unique invalid word in the text box.
-            StatsUtils.onInvalidWordIdentification(text)
 
             val flags = SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_TYPO or
                 (if (result.mHasRecommendedSuggestions) SuggestionsInfo.RESULT_ATTR_HAS_RECOMMENDED_SUGGESTIONS else 0)

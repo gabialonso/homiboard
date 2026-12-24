@@ -26,7 +26,6 @@ import helium314.keyboard.latin.common.LocaleUtils.localizedDisplayName
 import helium314.keyboard.latin.common.splitOnWhitespace
 import helium314.keyboard.latin.dictionary.DictionaryInfoUtils
 import helium314.keyboard.latin.dictionary.MissingDictionaryDialog
-import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.SettingsSubtype.Companion.toSettingsSubtype
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.SubtypeLocaleUtils
@@ -110,17 +109,11 @@ private fun getSortedSubtypes(context: Context): List<InputMethodSubtype> {
         else null
     }
 
-    val defaultAdditionalSubtypes = Defaults.PREF_ADDITIONAL_SUBTYPES.split(Separators.SETS).map {
-        it.substringBefore(Separators.SET) to (it.substringAfter(Separators.SET) + ",AsciiCapable,EmojiCapable,isAdditionalSubtype")
-    }
-    fun isDefaultSubtype(subtype: InputMethodSubtype): Boolean =
-        defaultAdditionalSubtypes.any { it.first == subtype.locale().language && it.second == subtype.extraValue }
-
     val subtypeSortComparator = compareBy<InputMethodSubtype>(
         { it !in enabledSubtypes },
         { it.locale() !in localesWithDictionary },
         { it.locale() !in systemLocales },
-        { !(SubtypeSettings.isAdditionalSubtype(it) && !isDefaultSubtype(it) ) },
+        { !SubtypeSettings.isAdditionalSubtype(it) },
         {
             @Suppress("DEPRECATION")
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) it.languageTag == SubtypeLocaleUtils.NO_LANGUAGE

@@ -11,7 +11,6 @@
     <!-- Name of Android spell checker service. The app name should not be translated. -->
     <string name="spell_checker_service_name">Homiboard Spell Checker</string>
     <!-- Title for IME settings screen. The app name should not be translated. -->
-    <string name="ime_settings">Homiboard Settings</string>
     <!-- Title for the spell checking service settings screen. The app name should not be translated. -->
     <string name="android_spell_checker_settings">Homiboard Spell Checker Settings</string>
     <!-- Option to provide vibrate/haptic feedback on keypress -->
@@ -31,7 +30,6 @@
     <string name="settings_tab_typing">Typing</string>
     <string name="settings_tab_languages">Languages</string>
     <string name="settings_tab_more">More</string>
-    <string name="settings_screen_preferences">Preferences</string>
     <!-- Settings screen title for keyboard theme settings -->
     <string name="settings_screen_theme">Theme</string>
     <!-- Settings category title for Preference/Additional keys settings -->
@@ -111,7 +109,6 @@
     <!-- Content description for "popup keys" suggestions view -->
     <string name="more_keys_strip_description">More keys</string>
     <!-- Title for input language & layout selection screen -->
-    <string name="language_and_layouts_title">Languages &amp; Layouts</string>
     <!-- Title of the setting to enable number row -->
     <string name="number_row">Number row</string>
     <!-- Description of the settings to enable number row -->
@@ -176,7 +173,6 @@
     <!-- Title of the setting to set pinned toolbar keys -->
     <string name="pinned_toolbar_keys">Select pinned toolbar keys</string>
     <!-- Title of the setting for reduced distance between keys, todo: not used any more -->
-    <string name="prefs_narrow_key_gaps">Narrow key gaps</string>
     <!-- Title of the setting for setting keyboard height -->
     <string name="prefs_keyboard_height_scale">Keyboard height scale</string>
     <!-- Title of the setting for adjusting font size on the keyboard -->
@@ -213,29 +209,17 @@
     <!-- Description for a generic language / layout combination. %1$s is the language, %2$s is the layout -->
     <string name="subtype_with_layout_generic">%1$s (%2$s)</string>
     <!-- Description for "LANGUAGE_NAME" (Extended) keyboard subtype -->
-    <string name="subtype_generic_extended">%s (Extended)</string>
     <!-- Description for "LANGUAGE_NAME" (4-row) keyboard subtype -->
-    <string name="subtype_generic_4row">%s (4-row)</string>
     <!-- Description for "LANGUAGE_NAME" (Traditional) keyboard subtype -->
-    <string name="subtype_generic_traditional">%s (Traditional)</string>
     <!-- Description for "LANGUAGE_NAME" (Akkhor) keyboard subtype with explicit keyboard layout -->
-    <string name="subtype_akkhor_bn_BD">%s (Akkhor)</string>
     <!-- Description for "LANGUAGE_NAME" (Probhat) keyboard subtype with explicit keyboard layout -->
-    <string name="subtype_probhat_bn_BD">%s (Probhat)</string>
     <!-- Description for "LANGUAGE_NAME" (Baishakhi) keyboard subtype with explicit keyboard layout -->
-    <string name="subtype_baishakhi_bn_IN">%s (Baishakhi)</string>
     <!-- Description for "LANGUAGE_NAME" (Khipro) keyboard subtype with explicit keyboard layout -->
-    <string name="subtype_khipro_bn">%s (Khipro)</string>
     <!-- Description for "LANGUAGE_NAME" (Compact) keyboard subtype with explicit keyboard layout -->
-    <string name="subtype_generic_compact">%s (Compact)</string>
     <!-- Description for "LANGUAGE_NAME" (Phonetic) keyboard subtype with explicit keyboard layout -->
-    <string name="subtype_generic_phonetic">%s (Phonetic)</string>
     <!-- Description for "LANGUAGE_NAME" (Sebeolsik 390) keyboard subtype with explicit keyboard layout -->
-    <string name="subtype_generic_sebeolsik_390">%s (Sebeolsik 390)</string>
     <!-- Description for "LANGUAGE_NAME" (Sebeolsik Final) keyboard subtype with explicit keyboard layout -->
-    <string name="subtype_generic_sebeolsik_final">%s (Sebeolsik Final)</string>
     <!-- Description for "LANGUAGE_NAME" (Student) keyboard subtype with explicit keyboard layout -->
-    <string name="subtype_generic_student">%s (Student)</string>
     <!-- This string is displayed in a language list that allows to choose a language for
 suggestions in a software keyboard. This setting won't give suggestions in any particular
 language, hence "No language". -->
@@ -275,7 +259,6 @@ language, hence "No language". -->
     <!-- Name for functional keys layout for tablets -->
     <string name="layout_functional_keys_tablet" tools:keep="@string/layout_functional_keys_tablet">Functional keys (large screen)</string>
     <!-- Name for special functional keys layout for Khipro -->
-    <string name="layout_functional_keys_khipro" tools:keep="@string/layout_functional_keys">Functional keys (Khipro)</string>
     <!-- Name for functional keys layout when showing symbols layout -->
     <string name="layout_functional_keys_symbols" tools:keep="@string/layout_functional_keys_symbols">Functional keys (Symbols)</string>
     <!-- Name for functional keys layout when showing more symbols layout -->
@@ -412,8 +395,6 @@ New dictionary:
     <string name="user_dict_settings_edit_dialog_title">Edit word</string>
     <!-- User dictionary settings. The list item to choose to insert a word into the user dictionary for all languages -->
     <string name="user_dict_settings_all_languages">For all languages</string>
-    <!-- User dictionary settings. The text to show for the option that shows the entire list of supported locales to choose one -->
-    <string name="user_dict_settings_more_languages">More languages…</string> <!-- todo: use it or remove it -->
     <!-- Message in user dictionary dialog -->
     <string name="user_dict_word_already_present">This word is already present in the %s user dictionary. Please type another one.</string>
     <!-- User dictionary settings. Text button to add a word -->
@@ -474,7 +455,6 @@ New dictionary:
     <!-- Button to close a dialog where neither "ok" nor "cancel" are suitable. Preferably 10 characters or less. -->
     <string name="dialog_close">Close</string>
     <!-- Hint for users to tap the languages for settings -->
-    <string name="text_tap_languages">Tap the language to open settings</string>
     <!-- Title of internal InputMethodPicker, strings should be same as the ones from Android system -->
     <string name="select_input_method">Choose input method</string>
     <!-- Settings screen title for appearance preferences -->
@@ -557,5 +537,4 @@ New dictionary:
     <string name="theme_mode_dark">Dark</string>
     <string name="settings_category_keyboard">Keyboard</string>
     <string name="settings_category_key_press">On key press</string>
-    <string name="incognito">Force incognito mode</string>
 </resources>

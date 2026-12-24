@@ -29,7 +29,6 @@ public final class WordComposer {
     private static final int MAX_WORD_LENGTH = DecoderSpecificConstants.DICTIONARY_MAX_WORD_LENGTH;
 
     private CombinerChain mCombinerChain;
-    private String mCombiningSpec; // Memory so that we don't uselessly recreate the combiner chain
 
     // The list of events that served to compose this string.
     private final ArrayList<Event> mEvents;
@@ -63,7 +62,7 @@ public final class WordComposer {
     private boolean mIsOnlyFirstCharCapitalized;
 
     public WordComposer() {
-        mCombinerChain = new CombinerChain("", "");
+        mCombinerChain = new CombinerChain("");
         mEvents = new ArrayList<>();
         mInputPointers = new InputPointers(MAX_WORD_LENGTH);
         mAutoCorrection = null;
@@ -98,18 +97,6 @@ public final class WordComposer {
 
     public ComposedData getComposedDataSnapshot() {
         return new ComposedData(getInputPointers(), isBatchMode(), mTypedWordCache.toString());
-    }
-
-    /**
-     * Restart the combiners, possibly with a new spec.
-     * @param combiningSpec The spec string for combining. This is found in the extra value.
-     */
-    public void restartCombining(final String combiningSpec) {
-        final String nonNullCombiningSpec = null == combiningSpec ? "" : combiningSpec;
-        if (!nonNullCombiningSpec.equals(mCombiningSpec)) {
-            mCombinerChain = new CombinerChain(mCombinerChain.getComposingWordWithCombiningFeedback().toString(), nonNullCombiningSpec);
-            mCombiningSpec = nonNullCombiningSpec;
-        }
     }
 
     /**
@@ -496,10 +483,6 @@ public final class WordComposer {
      * Get the current combining spec.
      * @return the combining spec string, or null if none is set.
      */
-    public String getCombiningSpec() {
-        return mCombiningSpec;
-    }
-
     void addInputPointerForTest(int index, int keyX, int keyY) {
         mInputPointers.addPointerAt(index, keyX, keyY, 0, 0);
     }
