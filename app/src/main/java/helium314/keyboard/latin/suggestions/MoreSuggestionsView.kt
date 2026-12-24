@@ -54,6 +54,7 @@ class MoreSuggestionsView @JvmOverloads constructor(
 
     lateinit var listener: SuggestionStripView.Listener
     lateinit var mainKeyboardView: MainKeyboardView
+    lateinit var onRemove: (String) -> Unit
 
     private val moreSuggestionsModalTolerance = context.resources.getDimensionPixelOffset(R.dimen.config_more_suggestions_modal_tolerance)
     private val moreSuggestionsBuilder by lazy { MoreSuggestions.Builder(context, this) }
@@ -94,6 +95,10 @@ class MoreSuggestionsView @JvmOverloads constructor(
     }
 
     override fun onKeyInput(key: Key, x: Int, y: Int) {
+        if (key is MoreSuggestions.RemoveKey) {
+            onRemove(key.mWord)
+            return
+        }
         if (key !is MoreSuggestionKey) {
             Log.e(TAG, "Expected key is MoreSuggestionKey, but found ${key.javaClass.name}")
             return
@@ -115,21 +120,20 @@ class MoreSuggestionsView @JvmOverloads constructor(
 
     internal fun show(
         suggestedWords: SuggestedWords, fromIndex: Int, container: View,
-        layoutHelper: SuggestionStripLayoutHelper, parentView: View
+        layoutHelper: SuggestionStripLayoutHelper, parentView: View, removable: String?, x: Int
     ): Boolean {
         val maxWidth = parentView.width - container.paddingLeft - container.paddingRight
         val parentKeyboard = mainKeyboardView.keyboard ?: return false
         val keyboard = moreSuggestionsBuilder.layout(
             suggestedWords, fromIndex, maxWidth,
             (maxWidth * layoutHelper.mMinMoreSuggestionsWidth).toInt(),
-            layoutHelper.maxMoreSuggestionsRow, parentKeyboard
+            layoutHelper.maxMoreSuggestionsRow, parentKeyboard, removable
         ).build()
         setKeyboard(keyboard)
         container.measure(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
 
-        val pointX = parentView.width / 2
         val pointY = -layoutHelper.mMoreSuggestionsBottomGap
-        showPopupKeysPanel(parentView, moreSuggestionsController, pointX, pointY, moreSuggestionsListener)
+        showPopupKeysPanel(parentView, moreSuggestionsController, x, pointY, moreSuggestionsListener)
         originX = lastX
         originY = lastY
         return true

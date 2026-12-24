@@ -11,6 +11,7 @@ import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import helium314.keyboard.keyboard.Key;
@@ -37,6 +38,7 @@ public final class MoreSuggestions extends Keyboard {
         private final int[] mNumColumnsInRow = new int[SuggestedWords.MAX_SUGGESTIONS];
         private static final int MAX_COLUMNS_IN_ROW = 3;
         private int mNumRows;
+        private boolean mRemovable;
         public Drawable mDivider;
         public int mDividerWidth;
 
@@ -83,10 +85,10 @@ public final class MoreSuggestions extends Keyboard {
                 index++;
             }
             mNumColumnsInRow[row] = index - rowStartIndex;
-            mNumRows = row + 1;
+            mNumRows = index == fromIndex ? 0 : row + 1;
             mBaseWidth = mOccupiedWidth = Math.max(
                     minWidth, calcurateMaxRowWidth(fromIndex, index));
-            mBaseHeight = mOccupiedHeight = mNumRows * mDefaultAbsoluteRowHeight + mVerticalGap;
+            mBaseHeight = mOccupiedHeight = (mNumRows + (mRemovable ? 1 : 0)) * mDefaultAbsoluteRowHeight + mVerticalGap;
             return index - fromIndex;
         }
 
@@ -147,7 +149,7 @@ public final class MoreSuggestions extends Keyboard {
 
         public void markAsEdgeKey(final Key key, final int index) {
             final int row = mRowNumbers[index];
-            if (row == 0)
+            if (row == 0 && !mRemovable)
                 key.markAsBottomEdge(this);
             if (row == mNumRows - 1)
                 key.markAsTopEdge(this);
@@ -170,6 +172,7 @@ public final class MoreSuggestions extends Keyboard {
         private SuggestedWords mSuggestedWords;
         private int mFromIndex;
         private int mToIndex;
+        private String mRemovableWord;
 
         public Builder(final Context context, final MoreSuggestionsView paneView) {
             super(context, new MoreSuggestionsParam());
@@ -178,16 +181,18 @@ public final class MoreSuggestions extends Keyboard {
 
         public Builder layout(final SuggestedWords suggestedWords, final int fromIndex,
                 final int maxWidth, final int minWidth, final int maxRow,
-                final Keyboard parentKeyboard) {
+                final Keyboard parentKeyboard, @Nullable final String removableWord) {
             final int xmlId = R.xml.kbd_suggestions_pane_template;
             mParams.mId = parentKeyboard.mId;
             readAttributes(xmlId);
             mParams.mVerticalGap = mParams.mTopPadding = parentKeyboard.mVerticalGap / 2;
             mPaneView.updateKeyboardGeometry(mParams.mDefaultAbsoluteRowHeight);
-            final int count = mParams.layout(suggestedWords, fromIndex, maxWidth, minWidth, maxRow,
+            mRemovableWord = removableWord;
+            mParams.mRemovable = removableWord != null;
+            final int count = mParams.layout(suggestedWords, Math.min(fromIndex, suggestedWords.size()), maxWidth, minWidth, maxRow,
                     mPaneView.newLabelPaint(null /* key */), getMContext());
-            mFromIndex = fromIndex;
-            mToIndex = fromIndex + count;
+            mFromIndex = Math.min(fromIndex, suggestedWords.size());
+            mToIndex = mFromIndex + count;
             mSuggestedWords = suggestedWords;
             return this;
         }
@@ -220,6 +225,14 @@ public final class MoreSuggestions extends Keyboard {
                     params.onAddKey(divider);
                 }
             }
+            if (mRemovableWord != null) { // at the bottom, next to the finger
+                final Key key = new RemoveKey(mRemovableWord, params);
+                key.markAsBottomEdge(params);
+                key.markAsLeftEdge(params);
+                key.markAsRightEdge(params);
+                if (mFromIndex == mToIndex) key.markAsTopEdge(params);
+                params.onAddKey(key);
+            }
             return new MoreSuggestions(params, mSuggestedWords);
         }
     }
@@ -233,6 +246,18 @@ public final class MoreSuggestions extends Keyboard {
                     params.getX(index), params.getY(index), params.getWidth(index),
                     params.mDefaultAbsoluteRowHeight, params.mHorizontalGap, params.mVerticalGap);
             mSuggestedWordIndex = index;
+        }
+    }
+
+    public static final class RemoveKey extends Key {
+        public final String mWord;
+
+        RemoveKey(final String word, final MoreSuggestionsParam params) {
+            super(null, KeyboardIconsSet.NAME_BIN, KeyCode.MULTIPLE_CODE_POINTS,
+                    word, null, 0, Key.BACKGROUND_TYPE_NORMAL,
+                    0, params.mNumRows * params.mDefaultAbsoluteRowHeight + params.mTopPadding, params.mOccupiedWidth,
+                    params.mDefaultAbsoluteRowHeight, params.mHorizontalGap, params.mVerticalGap);
+            mWord = word;
         }
     }
 

@@ -148,14 +148,18 @@ class GlassColors private constructor(
         return GlassKeyDrawable(get(color), get(color), Color.TRANSPARENT, rim, rim)
     }
 
-    /** a round piece of glass in the center of a toolbar button */
-    fun createButtonBackground(): Drawable {
-        val key = get(SPACE_BAR_BACKGROUND)
+    /**
+     * What is behind a button or word of the strip: nothing, and while pressed the same round highlight as in popups.
+     * With [fillWidth] it is a pill over the whole width, otherwise a circle.
+     */
+    fun createButtonBackground(fillWidth: Boolean = false): Drawable {
         val rim = createRim(Float.MAX_VALUE, density)
-        val size = (Tokens.SIZE_VOICE_BUTTON_DP * density).toInt()
-        return LayerDrawable(arrayOf(GlassKeyDrawable(key, key, pressedOverlay(isNight), rim, rim))).apply {
-            setLayerSize(0, size, size)
-            setLayerGravity(0, Gravity.CENTER)
+        val size = (Tokens.SIZE_STRIP_PRESS_DP * density).toInt()
+        val highlight = GlassKeyDrawable(Color.TRANSPARENT, Color.TRANSPARENT, pressedOverlay(isNight), rim, rim)
+        return LayerDrawable(arrayOf(highlight)).apply {
+            setLayerHeight(0, size)
+            if (!fillWidth) setLayerWidth(0, size)
+            setLayerGravity(0, if (fillWidth) Gravity.CENTER_VERTICAL or Gravity.FILL_HORIZONTAL else Gravity.CENTER)
         }
     }
 

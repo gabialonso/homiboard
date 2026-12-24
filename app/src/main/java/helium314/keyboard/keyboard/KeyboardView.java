@@ -345,7 +345,7 @@ public class KeyboardView extends View {
             final Drawable background = key.selectBackgroundDrawable(
                     mKeyBackground, mFunctionalKeyBackground, mSpacebarBackground, mActionKeyBackground);
             if (background instanceof GlassKeyDrawable glass)
-                glass.setRound(key.hasActionKeyBackground() || key.getCode() == KeyCode.SYMBOL_ALPHA
+                glass.setRound(this instanceof PopupKeysKeyboardView || key.hasActionKeyBackground() || key.getCode() == KeyCode.SYMBOL_ALPHA
                         || mKeyboard.mId.getElement().isBottomRow()); // of emojis and clipboard
             onDrawKeyBackground(key, canvas, background);
         }

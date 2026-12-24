@@ -7,15 +7,23 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.View
+import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.widget.FrameLayout
+import android.widget.ImageButton
 import androidx.core.content.edit
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.isVisible
 import helium314.keyboard.design.Tokens
+import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.KeyboardTheme
+import helium314.keyboard.keyboard.internal.KeyboardIconsSet
+import helium314.keyboard.latin.InputStyle
 import helium314.keyboard.latin.InputView
 import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.suggestions.SuggestedWords
 import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.common.GlassColors
 import helium314.keyboard.latin.glass.BlurWindow
@@ -23,7 +31,17 @@ import helium314.keyboard.latin.glass.GlassKeyDrawable
 import helium314.keyboard.latin.glass.GlassRim
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.setFloatingKeyboardEnabled
+import helium314.keyboard.latin.suggestion
+import helium314.keyboard.latin.suggestions.MoreSuggestions
+import helium314.keyboard.latin.suggestions.MoreSuggestionsView
+import helium314.keyboard.latin.suggestions.SuggestionStripView
+import helium314.keyboard.latin.utils.ToolbarKey
 import helium314.keyboard.latin.utils.prefs
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
@@ -32,11 +50,6 @@ import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowLooper
 import org.robolectric.shadows.ShadowSystemProperties
-import kotlin.test.BeforeTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 /** There is no blur in most of these tests, so they are about the fallback, which must never leave keys without a background. */
 @RunWith(RobolectricTestRunner::class)
@@ -89,6 +102,63 @@ class GlassThemeTest {
             file.delete()
             Settings.clearCachedBackgroundImages()
         }
+    }
+
+    @Test fun toolbarKeysOnlyShowABackgroundWhilePressed() {
+        val strip = showStrip()
+        for (key in listOf(ToolbarKey.EMOJI, ToolbarKey.VOICE)) {
+            val button = strip.findViewById<ViewGroup>(R.id.toolbar).findViewWithTag<ImageButton>(key)
+            val draw = { state: IntArray ->
+                val bitmap = Bitmap.createBitmap(160, 160, Bitmap.Config.ARGB_8888)
+                button.background.apply { this.state = state; setBounds(0, 0, 160, 160) }.draw(Canvas(bitmap))
+                bitmap
+            }
+            assertEquals(0, Color.alpha(draw(intArrayOf()).getPixel(80, 80)), "$key at rest")
+            val pressed = draw(intArrayOf(android.R.attr.state_pressed))
+            assertTrue(Color.alpha(pressed.getPixel(80, 80)) > 0, "$key pressed")
+            assertEquals(0, Color.alpha(pressed.getPixel(2, 2)), "$key must be round")
+        }
+    }
+
+    @Test fun toolbarKeysAreSpacedEvenly() {
+        val strip = showStrip()
+        strip.setToolbarVisibility(true)
+        strip.measure(View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(150, View.MeasureSpec.EXACTLY))
+        strip.layout(0, 0, 1000, 150)
+        val toolbar = strip.findViewById<ViewGroup>(R.id.toolbar)
+        val views = listOf(strip.findViewById<View>(R.id.suggestions_strip_toolbar_key)) +
+            (0 until toolbar.childCount).map { toolbar.getChildAt(it) }.filter { it.isVisible }
+        val centers = views.map { view ->
+            var x = view.width / 2f
+            var v = view
+            while (v !== strip) { x += v.left; v = v.parent as View }
+            x
+        }
+        val steps = centers.zipWithNext { a, b -> b - a }
+        assertTrue(steps.max() - steps.min() <= 2, "uneven: $centers")
+        assertEquals(centers.first(), 1000 - centers.last(), 4f, "not centered: $centers") // widths are whole pixels
+    }
+
+    @Test fun wordPopupCanDeleteTheWord() {
+        showKeyboard()
+        KeyboardSwitcher.getInstance().loadKeyboard(EditorInfo(), Settings.getValues(), 0, null, null)
+        val view = View.inflate(KeyboardSwitcher.getInstance().mainKeyboardView!!.context, R.layout.more_suggestions, null)
+            .findViewById<MoreSuggestionsView>(R.id.more_suggestions_view)
+        val words = SuggestedWords(arrayListOf(suggestion("uno", 3), suggestion("dos", 2)), null, null, false, false, false, InputStyle.TYPING, 0)
+        val panel = MoreSuggestions.Builder(view.context, view)
+            .layout(words, words.size, 900, 300, 3, KeyboardSwitcher.getInstance().mainKeyboardView!!.keyboard!!, "dos")
+            .build()
+        val key = panel.sortedKeys.single { it !is Key.Spacer }
+        assertEquals(KeyboardIconsSet.NAME_BIN, key.iconName)
+        assertEquals("dos", (key as MoreSuggestions.RemoveKey).mWord)
+        assertTrue(key.width > panel.mOccupiedWidth * 0.9, "${key.width}")
+        var removed: String? = null
+        view.onRemove = { removed = it }
+        // protected, and normally called by touching the key
+        MoreSuggestionsView::class.java.getDeclaredMethod("onKeyInput", Key::class.java, Int::class.java, Int::class.java)
+            .apply { isAccessible = true }.invoke(view, key, 0, 0)
+        assertEquals("dos", removed)
     }
 
     @Test fun blurWindowIsShownBehindPanel() {
@@ -182,6 +252,9 @@ class GlassThemeTest {
         assertEquals(View.VISIBLE, panel.visibility)
         assertEquals(255, Color.alpha((panel.background as GradientDrawable).color!!.defaultColor))
     }
+
+    private fun showStrip(): SuggestionStripView =
+        (showKeyboard().parent as View).rootView.findViewById(R.id.suggestion_strip_view)
 
     private fun showKeyboard(): View {
         Settings.getInstance().loadSettings(latinIME, Settings.getValues().mLocale, Settings.getValues().mInputAttributes)
