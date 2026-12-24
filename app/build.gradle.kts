@@ -15,8 +15,8 @@ android {
         applicationId = "io.github.gabialonso.homiboard"
         minSdk = 33
         targetSdk = 37
-        versionCode = 4303
-        versionName = "0.1.0-beta1"
+        versionCode = 4304
+        versionName = "0.1.0-beta2"
         ndk {
             abiFilters.clear()
             abiFilters.add("arm64-v8a")

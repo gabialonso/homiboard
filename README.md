@@ -8,7 +8,7 @@ A light, offline Android keyboard with a soft glass look.
 
 - Glass panel: system blur with a tint and soft light along the edges. Solid color when the system turns blur off.
 - Spanish and English at the same time, with autocorrection and on-device learning.
-- Toolbar, clipboard history, emojis, one-handed, floating and split modes.
+- Toolbar, clipboard history, emojis, one-handed and floating modes.
 - No Internet permission and no launcher icon.
 
 ## Planned
